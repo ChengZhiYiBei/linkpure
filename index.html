@@ -1,0 +1,6668 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <!-- 净链 LinkPure 单文件版 · 2026-11-02 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>净链 LinkPure · 把链接洗干净</title>
+  <meta name="description" content="纯前端网址净化工具：去掉 utm、spm、fbclid 等跟踪参数，保留功能参数。链接不上传，历史只存本机。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f8a7a'/%3E%3Cpath d='M25 39l14-14M23 28l-4 4a9 9 0 0013 13l4-4M41 36l4-4a9 9 0 00-13-13l-4 4' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+/* ==========================================================================
+   净链 LinkPure — styles
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --bg: #f4f5ef;
+  --bg-2: #eef1e8;
+  --surface: #ffffff;
+  --surface-2: #fafbf7;
+  --surface-3: #f1f3ec;
+  --ink: #10231d;
+  --ink-2: #31443b;
+  --muted: #66766d;
+  --faint: #8e9b92;
+  --line: #e2e7dc;
+  --line-strong: #d2dacd;
+  --accent: #0f8a7a;
+  --accent-2: #12a08c;
+  --accent-ink: #085248;
+  --accent-soft: #e6f5f0;
+  --accent-line: #bfe6dc;
+  --danger: #b42318;
+  --danger-soft: #fef3f0;
+  --danger-line: #f3c7c2;
+  --warn: #a85a06;
+  --warn-soft: #fff8e8;
+  --warn-line: #f2ddb0;
+  --info: #2458b3;
+  --info-soft: #eef4ff;
+  --info-line: #cdddfa;
+  --header-bg: rgba(244, 245, 239, .84);
+  --shadow-sm: 0 1px 2px rgba(16, 35, 29, .05);
+  --shadow: 0 1px 2px rgba(16, 35, 29, .04), 0 14px 34px -20px rgba(16, 35, 29, .3);
+  --shadow-lg: 0 28px 70px -34px rgba(16, 35, 29, .38);
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+[data-theme="dark"] {
+  --bg: #0b100e;
+  --bg-2: #0e1512;
+  --surface: #121a16;
+  --surface-2: #0f1713;
+  --surface-3: #18221d;
+  --ink: #e9f0eb;
+  --ink-2: #c3d0c8;
+  --muted: #93a49a;
+  --faint: #71857a;
+  --line: #24312a;
+  --line-strong: #2e3d34;
+  --accent: #3ed6bd;
+  --accent-2: #5ee3cc;
+  --accent-ink: #baf5e8;
+  --accent-soft: #102c26;
+  --accent-line: #1f5147;
+  --danger: #ff8a7a;
+  --danger-soft: #2a1512;
+  --danger-line: #5a2a24;
+  --warn: #ffc46b;
+  --warn-soft: #2a2010;
+  --warn-line: #57411d;
+  --info: #8db6ff;
+  --info-soft: #131e30;
+  --info-line: #274063;
+  --header-bg: rgba(11, 16, 14, .84);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 16px 38px -22px rgba(0, 0, 0, .7);
+  --shadow-lg: 0 30px 80px -36px rgba(0, 0, 0, .85);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  position: relative;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(18, 160, 140, .13), transparent 65%),
+    radial-gradient(760px 440px at 96% 4%, rgba(214, 168, 96, .1), transparent 62%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+
+[data-theme="dark"] body::before {
+  background:
+    radial-gradient(900px 520px at 8% -10%, rgba(62, 214, 189, .08), transparent 65%),
+    radial-gradient(760px 440px at 96% 4%, rgba(214, 168, 96, .05), transparent 62%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+a {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+a:hover { color: var(--accent); }
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+code, kbd, pre {
+  font-family: var(--mono);
+}
+
+h1, h2, h3, p { margin: 0; }
+
+.icon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.shell {
+  width: min(1180px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.muted { color: var(--muted); }
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--header-bg);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 78%, transparent);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  height: 72px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(140deg, var(--accent-2), #0a6b5f);
+  box-shadow: 0 8px 18px -10px var(--accent);
+}
+
+.brand-mark .icon {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.1;
+}
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-text strong { font-size: 16px; letter-spacing: .02em; }
+.brand-text span {
+  font-size: 9px;
+  letter-spacing: .18em;
+  color: var(--faint);
+  text-transform: uppercase;
+  margin-top: 3px;
+}
+
+.tabs {
+  margin-inline: auto;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-3);
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  transition: background .18s, color .18s, box-shadow .18s;
+  white-space: nowrap;
+}
+
+.tab .icon { width: 14px; height: 14px; }
+
+.tab:hover { color: var(--ink); }
+
+.tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(16, 35, 29, .12);
+}
+
+.tab-count {
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.tab-count[data-empty="true"] { display: none; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  transition: background .18s, color .18s, border-color .18s;
+}
+
+.icon-btn:hover {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.icon-btn.sm { width: 30px; height: 30px; border-radius: 8px; }
+
+.theme-btn .icon-sun { display: none; }
+.theme-btn .icon-moon { display: block; }
+[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  gap: 58px;
+  align-items: center;
+  padding: 62px 0 50px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  color: var(--accent-ink);
+}
+
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+
+.hero h1 {
+  margin: 16px 0 18px;
+  font-size: clamp(38px, 4.4vw, 57px);
+  line-height: 1.06;
+  letter-spacing: -.038em;
+  font-weight: 760;
+}
+
+.hl {
+  position: relative;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  width: 100%;
+  height: 13px;
+  overflow: visible;
+  color: var(--accent);
+  opacity: .6;
+}
+
+.underline path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.lede {
+  max-width: 560px;
+  font-size: 15px;
+  line-height: 1.78;
+  color: var(--muted);
+}
+
+.lede code {
+  font-size: .88em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+}
+
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hero-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-points .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  stroke-width: 2.4;
+}
+
+/* Demo window */
+
+.hero-demo {
+  position: relative;
+  padding: 8px 10px 16px 22px;
+}
+
+.demo-window {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  transform: rotate(-1.1deg);
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+
+.hero-demo:hover .demo-window { transform: rotate(0deg); }
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 11px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.demo-bar .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.demo-bar .dot:nth-child(1) { background: #ff6b5f; }
+.demo-bar .dot:nth-child(2) { background: #f5bf4f; }
+.demo-bar .dot:nth-child(3) { background: #4cc764; }
+
+.demo-bar em {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-style: normal;
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-body { padding: 17px 18px 15px; }
+
+.demo-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 6px;
+}
+
+.demo-url {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  word-break: break-all;
+}
+
+.demo-url s {
+  color: var(--faint);
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 1.5px;
+  background: var(--danger-soft);
+  border-radius: 3px;
+  padding: 0 2px;
+  margin-left: 1px;
+}
+
+.demo-url-clean {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.demo-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+
+.demo-divider::before,
+.demo-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+
+.demo-divider .icon { width: 12px; height: 12px; }
+
+.demo-foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 10.5px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.demo-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.demo-float {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--shadow);
+  color: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 650;
+  transform: rotate(2deg);
+}
+
+.demo-float .icon { width: 14px; height: 14px; color: var(--accent); }
+
+/* ==========================================================================
+   Workspace
+   ========================================================================== */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  gap: 22px;
+  align-items: start;
+  padding-bottom: 44px;
+}
+
+.main-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel[hidden] { display: none; }
+
+/* ==========================================================================
+   Input
+   ========================================================================== */
+
+.input-card { padding: 22px; }
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.field-label {
+  display: block;
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -.012em;
+}
+
+.field-hint {
+  margin-top: 3px;
+  font-size: 11.8px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.local-badge .icon { width: 12px; height: 12px; }
+
+.input-shell {
+  position: relative;
+  margin-top: 15px;
+}
+
+.input-shell textarea {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  padding: 14px 16px 42px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.input-shell textarea::placeholder {
+  color: var(--faint);
+  opacity: .8;
+}
+
+.input-shell textarea:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.input-shell textarea.is-error {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px var(--danger-soft);
+  animation: shake .3s;
+}
+
+.input-tools {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  display: flex;
+  gap: 2px;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--faint);
+  font-size: 11px;
+  transition: background .15s, color .15s;
+}
+
+.chip-btn:hover { background: var(--surface-3); color: var(--ink); }
+.chip-btn .icon { width: 12px; height: 12px; }
+
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 15px;
+  flex-wrap: wrap;
+}
+
+.segment-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.segment {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-3);
+}
+
+.seg {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  padding: 5px 13px;
+  font-size: 12px;
+  font-weight: 650;
+  transition: background .16s, color .16s, box-shadow .16s;
+}
+
+.seg:hover { color: var(--ink); }
+
+.seg.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(16, 35, 29, .12);
+}
+
+.seg-note {
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.footer-actions {
+  display: flex;
+  gap: 7px;
+  margin-left: auto;
+}
+
+/* Buttons */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.8px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background .16s, border-color .16s, color .16s, transform .12s, box-shadow .16s;
+}
+
+.btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
+.btn:active { transform: translateY(1px); }
+.btn .icon { width: 15px; height: 15px; }
+
+.btn-primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 8px 18px -12px var(--accent);
+}
+
+.btn-primary:hover {
+  background: var(--accent-2);
+  border-color: transparent;
+  color: #fff;
+}
+
+[data-theme="dark"] .btn-primary { color: #06231e; }
+
+.btn-ghost { background: transparent; }
+.btn-ghost:hover { background: var(--surface-2); }
+
+.btn-danger-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--danger);
+}
+
+.btn-danger-ghost:hover {
+  background: var(--danger-soft);
+  border-color: var(--danger-line);
+}
+
+.btn-sm { height: 34px; padding: 0 11px; font-size: 12px; border-radius: 9px; }
+.btn-sm .icon { width: 13px; height: 13px; }
+
+.btn kbd {
+  margin-left: 3px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
+
+.text-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.text-btn:hover { color: var(--accent); }
+
+/* ==========================================================================
+   Result
+   ========================================================================== */
+
+.result-slot { display: flex; flex-direction: column; gap: 14px; }
+
+.result-card {
+  position: relative;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  animation: rise .32s cubic-bezier(.2, .7, .2, 1);
+}
+
+.result-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #6fe0c8 55%, var(--accent-soft));
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.status-icon .icon { width: 18px; height: 18px; stroke-width: 2.2; }
+
+.result-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.015em;
+}
+
+.rule-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 9.5px;
+  font-weight: 650;
+}
+
+.result-sub {
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.result-score {
+  margin-left: auto;
+  text-align: right;
+  flex: 0 0 auto;
+}
+
+.result-score strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 27px;
+  line-height: 1;
+  letter-spacing: -.05em;
+  color: var(--accent-ink);
+}
+
+.result-score span {
+  display: block;
+  margin-top: 4px;
+  font-size: 9.5px;
+  letter-spacing: .04em;
+  color: var(--faint);
+}
+
+.saved-bar {
+  height: 5px;
+  margin: 17px 0 15px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.saved-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #6fe0c8);
+  transition: width .55s cubic-bezier(.2, .7, .2, 1);
+}
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+}
+
+.url-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.url-label {
+  flex: 0 0 40px;
+  padding-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+.url-code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.url-code s {
+  color: var(--faint);
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 1.5px;
+  background: var(--danger-soft);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.url-row.clean .url-code {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.url-copy {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--faint);
+}
+
+.url-copy:hover { color: var(--accent); border-color: var(--accent-line); }
+.url-copy .icon { width: 13px; height: 13px; }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.result-actions .btn-ghost { margin-left: auto; }
+
+/* Param details */
+
+.params {
+  margin-top: 15px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+
+.params summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-2);
+  user-select: none;
+}
+
+.params summary::-webkit-details-marker { display: none; }
+
+.params summary > .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--faint);
+  transition: transform .2s;
+}
+
+.params[open] summary > .icon { transform: rotate(180deg); }
+
+.param-count {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--faint);
+}
+
+.param-body { margin-top: 11px; }
+
+.param-group + .param-group { margin-top: 10px; }
+
+.param-group-title {
+  margin-bottom: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+.param-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.param-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.param-table tr:last-child td { border-bottom: 0; }
+
+.param-table .p-name {
+  width: 34%;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  word-break: break-all;
+}
+
+.param-table .p-value {
+  max-width: 220px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+.param-table .p-scope { text-align: right; white-space: nowrap; }
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.badge[data-cat="ad"], .badge[data-cat="social"] {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge[data-cat="analytics"], .badge[data-cat="ecommerce"] {
+  border-color: var(--warn-line);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge[data-cat="session"], .badge[data-cat="platform"] {
+  border-color: var(--info-line);
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.kept-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+.kept-line code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 10px;
+}
+
+/* Notices */
+
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 13px;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 11.3px;
+  line-height: 1.5;
+}
+
+.notice .icon { width: 14px; height: 14px; margin-top: 1px; }
+
+.notice.info { background: var(--info-soft); border-color: var(--info-line); color: var(--info); }
+.notice.warn { background: var(--warn-soft); border-color: var(--warn-line); color: var(--warn); }
+.notice.danger { background: var(--danger-soft); border-color: var(--danger-line); color: var(--danger); }
+
+/* Empty & error */
+
+.empty-card {
+  padding: 36px 24px 34px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  text-align: center;
+}
+
+.empty-art {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 13px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  transform: rotate(-5deg);
+  border: 1px solid var(--accent-line);
+}
+
+.empty-art .icon { width: 25px; height: 25px; }
+
+.empty-card h2 {
+  font-size: 16.5px;
+  letter-spacing: -.015em;
+}
+
+.empty-card p {
+  max-width: 430px;
+  margin: 6px auto 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 17px;
+}
+
+.sample {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 550;
+  transition: border-color .16s, color .16s, background .16s;
+}
+
+.sample:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.error-card {
+  display: flex;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--danger-line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  animation: rise .3s;
+}
+
+.error-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.error-card h3 { font-size: 14px; }
+.error-card p { margin-top: 3px; font-size: 12px; color: var(--muted); }
+.error-card ul {
+  margin: 9px 0 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* ==========================================================================
+   Batch
+   ========================================================================== */
+
+.batch-input {
+  display: block;
+  width: 100%;
+  min-height: 160px;
+  margin-top: 15px;
+  padding: 13px 15px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.batch-input:focus {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.batch-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.spacer { flex: 1; }
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent);
+}
+
+.count-badge {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.batch-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.stat-pill strong {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.stat-pill.accent {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.stat-pill.accent strong { color: var(--accent-ink); }
+
+.table-wrap {
+  margin-top: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: auto;
+}
+
+.batch-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 640px;
+}
+
+.batch-table th {
+  position: sticky;
+  top: 0;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  color: var(--faint);
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.batch-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+  vertical-align: middle;
+}
+
+.batch-table tr:last-child td { border-bottom: 0; }
+.batch-table tbody tr:hover { background: var(--surface-2); }
+
+.batch-table .num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--faint);
+  width: 34px;
+}
+
+.batch-table .row-url {
+  max-width: 330px;
+}
+
+.batch-table .row-url code {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.8px;
+  color: var(--ink-2);
+}
+
+.batch-table .row-url.clean code { color: var(--accent-ink); font-weight: 600; }
+
+.batch-table .row-meta {
+  font-size: 9.8px;
+  color: var(--faint);
+  margin-top: 2px;
+}
+
+.status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.status-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-ok { color: var(--accent); }
+.status-bad { color: var(--danger); }
+
+.table-actions {
+  display: flex;
+  gap: 2px;
+  justify-content: flex-end;
+}
+
+.batch-actions {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   History
+   ========================================================================== */
+
+.history-head { flex-wrap: wrap; }
+
+.history-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--faint);
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.search-box .icon { width: 13px; height: 13px; }
+
+.search-box input {
+  width: 145px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 11.5px;
+  color: var(--ink);
+}
+
+.history-list { margin-top: 6px; }
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 2px;
+  border-top: 1px solid var(--line);
+}
+
+.history-item:first-child { border-top: 0; }
+
+.hist-avatar {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: hsl(var(--h, 160) 58% 93%);
+  color: hsl(var(--h, 160) 45% 30%);
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+}
+
+[data-theme="dark"] .hist-avatar {
+  background: hsl(var(--h, 160) 24% 20%);
+  color: hsl(var(--h, 160) 55% 76%);
+}
+
+.hist-main { flex: 1; min-width: 0; }
+
+.hist-url {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-url .hist-original {
+  color: var(--faint);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-strong);
+  margin-right: 7px;
+  font-size: 10px;
+}
+
+.hist-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.hist-actions {
+  display: flex;
+  gap: 1px;
+  opacity: .55;
+  transition: opacity .16s;
+}
+
+.history-item:hover .hist-actions { opacity: 1; }
+
+.hist-actions .icon-btn.is-pinned {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.history-empty {
+  padding: 42px 20px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.history-empty .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--faint);
+  margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Aside
+   ========================================================================== */
+
+.stat-card { padding: 17px; }
+
+.stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  color: var(--muted);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.stat-grid > div {
+  padding: 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  text-align: center;
+}
+
+.stat-grid strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 19px;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+
+.stat-grid span {
+  display: block;
+  margin-top: 3px;
+  font-size: 9px;
+  color: var(--faint);
+}
+
+.stat-note {
+  margin-top: 9px;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.privacy-card {
+  padding: 17px;
+  border-color: var(--accent-line);
+  background: linear-gradient(160deg, var(--accent-soft), var(--surface) 62%);
+}
+
+.privacy-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.privacy-card h3 { font-size: 13.5px; letter-spacing: -.01em; }
+
+.privacy-card p {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.privacy-card ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.privacy-card li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--ink-2);
+}
+
+.privacy-card li .icon {
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+  stroke-width: 2.4;
+}
+
+.tips-card, .shortcuts-card { padding: 17px; }
+
+.tips-card h3, .shortcuts-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  letter-spacing: -.01em;
+}
+
+.tips-card h3 .icon, .shortcuts-card h3 .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+.tips-card p {
+  margin-top: 7px;
+  font-size: 10.8px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.tips-card p b { color: var(--ink-2); font-weight: 650; }
+
+.tips-card code {
+  padding: 0 3px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  font-size: .92em;
+}
+
+.shortcuts-card dl {
+  margin: 9px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcuts-card dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.shortcuts-card dt { font-size: 10.5px; color: var(--muted); }
+
+.shortcuts-card dd {
+  margin: 0;
+  display: flex;
+  gap: 3px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 4px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 24px 0 38px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.site-footer p { max-width: 620px; }
+.site-footer strong { color: var(--ink-2); }
+.site-footer .muted { color: var(--faint); }
+
+/* ==========================================================================
+   Modal & toast
+   ========================================================================== */
+
+body.modal-open { overflow: hidden; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 15, 12, .48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: fade .18s ease;
+}
+
+.modal {
+  width: min(530px, 100%);
+  max-height: 86vh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: pop .22s cubic-bezier(.2, .8, .2, 1);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-head h2 { font-size: 17px; letter-spacing: -.02em; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.modal p.modal-text {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.form-row { margin-bottom: 13px; }
+
+.form-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.form-row select,
+.form-row input[type="text"],
+.form-row textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  outline: none;
+}
+
+.form-row textarea {
+  min-height: 62px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.form-row select:focus,
+.form-row input:focus,
+.form-row textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-hint {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.form-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.qr-wrap {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.qr-wrap svg {
+  width: min(240px, 72vw);
+  height: auto;
+  display: block;
+}
+
+.qr-url {
+  display: block;
+  max-height: 84px;
+  overflow: auto;
+  margin-top: 11px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 90;
+  max-width: min(92vw, 520px);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-lg);
+  font-size: 12px;
+  font-weight: 550;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 10px);
+  transition: opacity .2s, transform .2s;
+  text-align: center;
+}
+
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.toast.error { background: var(--danger); color: #fff; }
+.toast.success { background: var(--accent-ink); color: var(--surface); }
+
+[data-theme="dark"] .toast.success { background: var(--accent); color: #06231e; }
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(.97) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 4px var(--accent-soft); }
+  50% { box-shadow: 0 0 0 7px transparent; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) 286px; }
+  .hero { gap: 36px; }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 44px 0 36px;
+  }
+
+  .hero-demo { max-width: 520px; padding-left: 6px; }
+  .lede { max-width: 640px; }
+
+  .workspace { grid-template-columns: 1fr; }
+  .side-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat-card, .privacy-card { grid-column: span 1; }
+  .tips-card, .shortcuts-card { grid-column: span 1; }
+}
+
+@media (max-width: 720px) {
+  .shell { width: calc(100% - 28px); }
+
+  .header-inner {
+    height: auto;
+    padding: 11px 0 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .brand-text span { display: none; }
+  .tabs {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+  .tab { flex: 1; padding: 7px 6px; font-size: 11.5px; }
+  .header-actions { margin-left: auto; }
+
+  .hero { padding: 34px 0 28px; }
+  .hero h1 { font-size: clamp(34px, 9vw, 44px); }
+  .lede { font-size: 14px; }
+  .hero-demo { display: none; }
+
+  .input-card { padding: 17px; }
+  .card-head { flex-wrap: wrap; }
+
+  .input-shell textarea { padding-bottom: 14px; }
+  .input-tools {
+    position: static;
+    justify-content: flex-end;
+    padding-top: 8px;
+  }
+
+  .input-footer { align-items: stretch; }
+  .segment-wrap { width: 100%; }
+  .footer-actions { width: 100%; margin-left: 0; }
+  .footer-actions .btn-primary { flex: 1; }
+
+  .result-card { padding: 17px; }
+  .result-head { flex-wrap: wrap; }
+  .result-score { margin-left: 0; width: 100%; text-align: left; display: flex; align-items: baseline; gap: 8px; }
+  .result-score strong { font-size: 22px; }
+  .result-score span { margin-top: 0; }
+
+  .url-row { flex-wrap: wrap; }
+  .url-label { flex-basis: 100%; padding-top: 0; }
+  .url-code { flex-basis: calc(100% - 40px); }
+
+  .result-actions .btn-ghost { margin-left: 0; }
+  .result-actions .btn { flex: 1; }
+
+  .side-col { grid-template-columns: 1fr; }
+
+  .history-tools { width: 100%; }
+  .search-box { flex: 1; }
+  .search-box input { width: 100%; }
+
+  .site-footer { flex-direction: column; gap: 6px; }
+}
+
+@media (max-width: 480px) {
+  .shell { width: calc(100% - 22px); }
+  .tab .icon { display: none; }
+  .result-actions .btn { flex-basis: calc(50% - 4px); }
+  .stat-grid { gap: 4px; }
+  .modal { padding: 17px; }
+}
+
+</style>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 9v5M12 17v.01"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3L12 3Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"/><path d="m5 15 .6 1.4L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.6L5 15Z"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="m14 6 6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.1 8 11 4.6-1.9 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M10 14h.01M14 14h.01M18 14h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 20 10-10a2.8 2.8 0 0 0-4-4L3 16"/><path d="M8 21h13"/><path d="m6 12 6 6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#" aria-label="净链首页">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></span>
+        <span class="brand-text"><strong>净链</strong><span>LinkPure</span></span>
+      </a>
+
+      <nav class="tabs" aria-label="功能">
+        <button class="tab is-active" data-tab="single" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>单条净化
+        </button>
+        <button class="tab" data-tab="batch" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量
+        </button>
+        <button class="tab" data-tab="history" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>历史
+          <span class="tab-count" id="historyTabCount">0</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-btn" id="themeBtn" type="button" title="切换主题" aria-label="切换主题">
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="设置" aria-label="打开设置">
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span>PRIVACY-FIRST · ZERO UPLOAD</p>
+        <h1>把链接，<span class="hl">洗干净。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
+        <p class="lede">去掉 <code>utm_*</code>、<code>spm</code>、<code>fbclid</code> 这些跟踪尾巴，保留 <code>id</code>、<code>tk</code>、<code>from</code> 这些真正有用的参数。所有处理都在你的浏览器里完成。</p>
+        <ul class="hero-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>链接不上传，无请求</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按域名判断，少误删</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案 / 批量 / 二维码</li>
+        </ul>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true">
+        <div class="demo-window">
+          <div class="demo-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <em>item.taobao.com/item.htm</em>
+          </div>
+          <div class="demo-body">
+            <div class="demo-label">原始链接</div>
+            <div class="demo-url">
+              <span>item.taobao.com/item.htm?id=123</span>
+              <s>&amp;spm=a1z10.5</s>
+              <s>&amp;ali_trackid=2%3Amm</s>
+              <s>&amp;scm=1007</s>
+            </div>
+            <div class="demo-divider"><span>净化</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
+            <div class="demo-label">净化后</div>
+            <div class="demo-url demo-url-clean">
+              <span>item.taobao.com/item.htm?id=123</span>
+            </div>
+          </div>
+          <div class="demo-foot">
+            <span class="demo-chip">-58%</span>
+            <span>移除 3 个跟踪参数 · 保留商品 ID</span>
+          </div>
+        </div>
+        <div class="demo-float">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          本地完成
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <div class="main-col">
+        <section id="panel-single" class="panel is-active" role="tabpanel" aria-label="单条净化">
+          <div class="card input-card">
+            <div class="card-head">
+              <div>
+                <label class="field-label" for="urlInput">粘贴链接</label>
+                <p class="field-hint">支持淘宝 / 抖音 / 微信分享文案，会自动提取链接</p>
+              </div>
+              <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>本地处理</span>
+            </div>
+
+            <div class="input-shell">
+              <textarea id="urlInput" rows="2" spellcheck="false" autocomplete="off"
+                placeholder="https://item.taobao.com/item.htm?spm=a1z10...&amp;id=123"></textarea>
+              <div class="input-tools">
+                <button class="chip-btn" id="pasteBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-paste"/></svg>粘贴</button>
+                <button class="chip-btn" id="clearInputBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>清空</button>
+              </div>
+            </div>
+
+            <div class="input-footer">
+              <div class="segment-wrap">
+                <div class="segment" role="radiogroup" aria-label="净化强度">
+                  <button class="seg is-active" data-mode="standard" type="button" role="radio" aria-checked="true">标准</button>
+                  <button class="seg" data-mode="strict" type="button" role="radio" aria-checked="false">严格</button>
+                </div>
+                <span class="seg-note" id="modeNote">只删高置信跟踪参数</span>
+              </div>
+              <div class="footer-actions">
+                <button class="btn btn-ghost" id="sampleBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>示例</button>
+                <button class="btn btn-primary" id="cleanBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>净化链接<kbd>⌘↵</kbd></button>
+              </div>
+            </div>
+          </div>
+
+          <div id="result" class="result-slot" aria-live="polite"></div>
+        </section>
+
+        <section id="panel-batch" class="panel" role="tabpanel" aria-label="批量净化" hidden>
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="field-label">批量净化</h2>
+                <p class="field-hint">每行一条，也可以直接粘贴整段分享文案；单条失败不会影响其他链接，无法识别的文本会被忽略</p>
+              </div>
+              <span class="count-badge" id="batchCount">0 条</span>
+            </div>
+            <textarea id="batchInput" class="batch-input" spellcheck="false"
+              placeholder="https://item.taobao.com/item.htm?spm=...&amp;id=1&#10;https://v.douyin.com/...?share_token=...&#10;https://mp.weixin.qq.com/s/...?chksm=..."></textarea>
+            <div class="batch-toolbar">
+              <label class="check"><input type="checkbox" id="dedupe" checked><span>自动去重</span></label>
+              <span class="spacer"></span>
+              <button class="btn btn-ghost btn-sm" id="batchSample" type="button">填入示例</button>
+              <button class="btn btn-ghost btn-sm" id="batchClear" type="button">清空</button>
+              <button class="btn btn-primary btn-sm" id="batchRun" type="button"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量净化</button>
+            </div>
+          </div>
+          <div id="batchResult"></div>
+        </section>
+
+        <section id="panel-history" class="panel" role="tabpanel" aria-label="历史记录" hidden>
+          <div class="card">
+            <div class="card-head history-head">
+              <div>
+                <h2 class="field-label">历史记录</h2>
+                <p class="field-hint">只保存在这台设备上，最多 100 条</p>
+              </div>
+              <div class="history-tools">
+                <div class="search-box">
+                  <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input id="historySearch" type="search" placeholder="搜索链接或域名" autocomplete="off">
+                </div>
+                <button class="btn btn-ghost btn-sm" id="historyExport" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
+                <button class="btn btn-danger-ghost btn-sm" id="historyClear" type="button">清空</button>
+              </div>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <div class="card stat-card">
+          <div class="stat-head">
+            <span>本次会话</span>
+            <button class="text-btn" id="resetStats" type="button">重置</button>
+          </div>
+          <div class="stat-grid">
+            <div><strong id="statCount">0</strong><span>条已净化</span></div>
+            <div><strong id="statRemoved">0</strong><span>个参数移除</span></div>
+            <div><strong id="statSaved">0</strong><span>字符节省</span></div>
+          </div>
+          <div class="stat-note" id="statNote">还没有净化记录</div>
+        </div>
+
+        <div class="card privacy-card">
+          <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+          <h3>链接不出浏览器</h3>
+          <p>净化在本地完成，没有请求、没有账号、没有服务端日志。</p>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>无网络请求</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>历史只存 localStorage</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>随时可一键清空</li>
+          </ul>
+        </div>
+
+        <div class="card tips-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>怎么判断删对了？</h3>
+          <p><b>标准模式</b>只删广告点击 ID、UTM、平台分享追踪，保留 <code>ref</code>、<code>source</code>、<code>scene</code> 这类可能是功能的参数。</p>
+          <p><b>严格模式</b>会删掉所有不在白名单里的参数，适合确定链接没有特殊功能时使用。</p>
+          <p class="muted">拿不准时先用标准模式，打开一次确认页面正常。</p>
+        </div>
+
+        <div class="card shortcuts-card">
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</h3>
+          <dl>
+            <div><dt>净化当前链接</dt><dd><kbd>⌘</kbd><kbd>↵</kbd></dd></div>
+            <div><dt>聚焦输入框</dt><dd><kbd>⌘</kbd><kbd>K</kbd></dd></div>
+            <div><dt>关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <p><strong>净链 LinkPure</strong> · 规则引擎 v1.0 · 受 <a href="https://github.com/ClearURLs/Addon" target="_blank" rel="noopener">ClearURLs</a> 与 <a href="https://github.com/Smile4ever/Neat-URL" target="_blank" rel="noopener">Neat URL</a> 启发</p>
+      <p class="muted">无追踪、无账号、无后端。删参数之前，先问它是不是真的没用。</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script>
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(row * cellSize, col * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+
+// multibyte support
+!function() {
+
+  qrcode.stringToBytesFuncs['UTF-8'] = function(s) {
+    // http://stackoverflow.com/questions/18729405/how-to-convert-utf8-string-to-byte-array
+    function toUTF8Array(str) {
+      var utf8 = [];
+      for (var i=0; i < str.length; i++) {
+        var charcode = str.charCodeAt(i);
+        if (charcode < 0x80) utf8.push(charcode);
+        else if (charcode < 0x800) {
+          utf8.push(0xc0 | (charcode >> 6),
+              0x80 | (charcode & 0x3f));
+        }
+        else if (charcode < 0xd800 || charcode >= 0xe000) {
+          utf8.push(0xe0 | (charcode >> 12),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+        // surrogate pair
+        else {
+          i++;
+          // UTF-16 encodes 0x10000-0x10FFFF by
+          // subtracting 0x10000 and splitting the
+          // 20 bits of 0x0-0xFFFFF into two halves
+          charcode = 0x10000 + (((charcode & 0x3ff)<<10)
+            | (str.charCodeAt(i) & 0x3ff));
+          utf8.push(0xf0 | (charcode >>18),
+              0x80 | ((charcode>>12) & 0x3f),
+              0x80 | ((charcode>>6) & 0x3f),
+              0x80 | (charcode & 0x3f));
+        }
+      }
+      return utf8;
+    }
+    return toUTF8Array(s);
+  };
+
+}();
+
+(function (factory) {
+  if (typeof define === 'function' && define.amd) {
+      define([], factory);
+  } else if (typeof exports === 'object') {
+      module.exports = factory();
+  }
+}(function () {
+    return qrcode;
+}));
+
+</script>
+  <script>
+/*!
+ * LinkPure engine — 纯前端 URL 净化规则引擎
+ * 设计原则：宁可少删，不可误删。只删除高置信跟踪参数，
+ * 并把「看起来像功能参数」的名字放进 NEVER_REMOVE 白名单。
+ * 无依赖，可在浏览器与 Node 中运行。
+ */
+(function (root) {
+  'use strict';
+
+  var VERSION = '1.0.0';
+
+  var CATEGORY_LABELS = {
+    ad: '广告点击 ID',
+    social: '社交分享追踪',
+    ecommerce: '电商推广追踪',
+    analytics: '统计分析',
+    session: '会话 / 设备追踪',
+    platform: '平台推广参数',
+    strict: '严格模式',
+    custom: '自定义规则',
+    functional: '功能参数',
+    other: '普通参数'
+  };
+
+  /* ------------------------------------------------------------------ *
+   * 1. 全局高置信跟踪参数
+   * ------------------------------------------------------------------ */
+
+  var GLOBAL_EXACT = new Map();
+
+  function addGlobal(category, names) {
+    names.split(/\s+/).forEach(function (name) {
+      if (name) GLOBAL_EXACT.set(name.toLowerCase(), category);
+    });
+  }
+
+  // 广告点击 ID：跨平台通用，删除不会影响落地页
+  addGlobal('ad', [
+    'gclid', 'gclsrc', 'dclid', 'fbclid', 'msclkid', 'twclid', 'ttclid',
+    'li_fat_id', 'yclid', 'gbraid', 'wbraid', 'srsltid', 'igshid', 'igsh',
+    'epik', 'irclickid', 'wickedid', 'sc_cid', 'rb_clickid', 'vero_id',
+    'oly_enc_id', 'oly_anon_id', 'ascsubtag', 's_kwcid', 'ef_id',
+    'gad_source', '_openstat'
+  ].join(' '));
+
+  // 社交平台分享追踪
+  addGlobal('social', [
+    'fb_action_ids', 'fb_action_types', 'fb_ref', 'fb_source',
+    'action_object_map', 'action_type_map', 'action_ref_map',
+    'ref_src', 'ref_url', 'share_source', 'share_medium', 'share_plat',
+    'share_tag', 'share_from', 'share_channel', 'share_id', 'share_app_id',
+    'share_item_id', 'share_link_id', 'sudaref', 'refer_flag', 'tt_from',
+    'is_from_webapp', 'sender_device', 'sender_web_id', 'previous_page',
+    'with_sec_did', 'mibextid', 'rdid', 'share_url', 'paipv', 'eav',
+    'refsrc', 'fref', '__tn__', '__xts__', '__cft__'
+  ].join(' '));
+
+  // 统计分析
+  addGlobal('analytics', [
+    '_ga', '_gl', '_gid', '_gat', 'mc_cid', 'mc_eid', 'mkt_tok',
+    '_hsenc', '_hsmi', 'hsctatracking', '__hssc', '__hstc', '__hsfp',
+    'wt_mc', 'wt_zmc', 'ga_source', 'ga_medium', 'ga_campaign', 'ga_content',
+    'ga_term', 'ga_id'
+  ].join(' '));
+
+  // 电商平台推广位
+  addGlobal('ecommerce', 'spm spm_id_from scm ali_trackid ali_refid');
+
+  // 前缀规则：只匹配明确属于跟踪体系的命名空间
+  var GLOBAL_PREFIXES = [
+    [/^utm_/, 'analytics'],
+    [/^mtm_/, 'analytics'],
+    [/^matomo_/, 'analytics'],
+    [/^piwik_/, 'analytics'],
+    [/^hsa_/, 'analytics'],
+    [/^_hs/, 'analytics'],
+    [/^_gac_/, 'analytics'],
+    [/^pd_rd_/, 'ecommerce'],
+    [/^pf_rd_/, 'ecommerce'],
+    [/^vero_/, 'ad'],
+    [/^oly_/, 'ad']
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * 2. 功能参数白名单（最高优先级）
+   *    这里列出的参数即使被域名规则命中也不会删除。
+   * ------------------------------------------------------------------ */
+
+  var NEVER_REMOVE = new Set([
+    // 资源定位
+    'id', 'ids', 'item_id', 'itemid', 'product_id', 'productid', 'goods_id',
+    'goodsid', 'sku', 'sku_id', 'skuid', 'variant', 'variants', 'vid', 'v',
+    'p', 'page', 'tab', 'q', 'query', 'search', 'keyword', 'keywords',
+    's', 'start', 'end', 'time', 'date', 'depdate', 'arrdate', 'checkin',
+    'checkout', 'adults', 'children', 'child', 'infant', 'room', 'rooms',
+    'lang', 'hl', 'gl', 'locale', 'currency', 'size', 'color', 'colour',
+    'quantity', 'qty', 'sort', 'order', 'filter', 'category', 'cid', 'pid',
+    'gid', 'aid', 'bvid', 'av', 'ep', 'season', 'episode', 'index', 'list',
+    // 访问令牌 / 签名 / OAuth
+    'tk', 'xsec_token', 'xsec_source', 'share_token', 'chksm', 'token',
+    'access_token', 'sig', 'signature', 'key', 'code', 'state',
+    'redirect_uri', 'nonce', 'expires', 'exp', 'policy', 'timestamp',
+    'client_id', 'secret', 'sign',
+    // 常见功能参数
+    'app', 'from', 'to', 't', 'start_time', 'end_time', 'th', 'psc',
+    'version', 'format', 'callback', 'limit', 'offset', 'page_size',
+    'pagesize', 'fields', 'include', 'exclude', 'callback'
+  ]);
+
+  /* ------------------------------------------------------------------ *
+   * 3. 域名规则
+   * ------------------------------------------------------------------ */
+
+  var DOMAIN_RULES = [
+    {
+      id: 'taobao', name: '淘宝 / 天猫',
+      hosts: ['taobao.com', 'tmall.com', 'tb.cn', 'tmall.hk'],
+      category: 'ecommerce',
+      remove: ['ali_trackid', 'ali_refid', 'suid', 'ut_sk', 'pvid', '_u',
+        'ttid', 'from_spmid', 'sourcetype', 'share_crt_video', 'wxsign',
+        'spm', 'scm', 'spm_id_from']
+    },
+    {
+      id: 'jd', name: '京东',
+      hosts: ['jd.com', 'jd.hk', '3.cn'],
+      category: 'ecommerce',
+      remove: ['cu', 'ad_od', 'dsm', 'utm_user', 'jd_pop']
+    },
+    {
+      id: 'amazon', name: 'Amazon',
+      hosts: ['amazon.com', 'amazon.cn', 'amazon.co.uk', 'amazon.de',
+        'amazon.fr', 'amazon.co.jp', 'amazon.ca', 'amazon.com.au',
+        'amazon.in', 'amazon.es', 'amazon.it', 'amazon.com.br',
+        'amazon.com.mx', 'amazon.nl', 'amazon.se', 'amazon.pl',
+        'amazon.sg', 'amazon.ae', 'amazon.com.tr', 'amazon.sa',
+        'amazon.com.be'],
+      category: 'ecommerce',
+      remove: ['tag', 'ref_', 'ref', 'qid', 'sr', 'crid', 'sprefix',
+        'linkcode', 'creativeasin', 'ascsubtag'],
+      keep: ['th', 'psc', 'keywords']
+    },
+    {
+      id: 'youtube', name: 'YouTube',
+      hosts: ['youtube.com', 'youtu.be', 'youtube-nocookie.com'],
+      category: 'platform',
+      remove: ['si', 'feature', 'kw', 'pp', 'ab_channel', 'start_radio',
+        'rv', 'playnext'],
+      keep: ['t', 'list', 'index', 'v']
+    },
+    {
+      id: 'bilibili', name: '哔哩哔哩',
+      hosts: ['bilibili.com', 'b23.tv'],
+      category: 'platform',
+      remove: ['vd_source', 'unique_k', 'share_source', 'share_medium',
+        'share_plat', 'share_tag', 'share_times', 'from_spmid', 'buvid',
+        'spm_id_from', 'share_from', 'share_session_id']
+    },
+    {
+      id: 'wechat', name: '微信公众号',
+      hosts: ['mp.weixin.qq.com', 'weixin.qq.com'],
+      category: 'session',
+      remove: ['subscene', 'sessionid', 'clicktime', 'enterid', 'ascene',
+        'devicetype', 'nettype', 'fontscale', 'exportkey', 'pass_ticket',
+        'wx_header', 'uin'],
+      strictRemove: ['scene']
+    },
+    {
+      id: 'douyin', name: '抖音',
+      hosts: ['douyin.com', 'iesdouyin.com'],
+      category: 'platform',
+      remove: ['previous_page', 'region', 'mid', 'u_code', 'iid',
+        'with_sec_did', 'tt_from', 'share_link_id', 'share_app_id',
+        'share_item_id', 'is_from_webapp', 'sender_device', 'sender_web_id',
+        'checksum', '_r', '_t']
+    },
+    {
+      id: 'xiaohongshu', name: '小红书',
+      hosts: ['xiaohongshu.com', 'xhslink.com'],
+      category: 'platform',
+      remove: ['source', 'share_from', 'share_id', 'appuid', 'apptime',
+        'share_channel', 'author_share', 'xhsshare', 'app_platform']
+    },
+    {
+      id: 'weibo', name: '微博',
+      hosts: ['weibo.com', 'weibo.cn', 't.cn'],
+      category: 'platform',
+      remove: ['refer_flag', 'sudaref', 'display', 'retcode']
+    },
+    {
+      id: 'zhihu', name: '知乎',
+      hosts: ['zhihu.com'],
+      category: 'platform',
+      remove: ['utm_psn', 'utm_oi']
+    },
+    {
+      id: 'pdd', name: '拼多多',
+      hosts: ['yangkeduo.com', 'pinduoduo.com', 'pdd.cn'],
+      category: 'ecommerce',
+      remove: ['_x_share_id', '_x_ads_channel', '_x_share_uid',
+        '_x_disable_auto_open', 'pdd_vds', 'refer_share_id',
+        'refer_share_uid', 'refer_share_channel', 'share_uin',
+        'share_ukey', '_oak_share_time', '_oak_share_snapshot_num',
+        '_oak_share_detail_id']
+    },
+    {
+      id: '1688', name: '1688',
+      hosts: ['1688.com'],
+      category: 'ecommerce',
+      remove: ['spm', 'scm', 'source', 'ali_trackid', 'ali_refid',
+        'share_crt_video', 'wxsign', 'sourcetype', 'from_spmid', 'ttid']
+    },
+    {
+      id: 'twitter', name: 'X / Twitter',
+      hosts: ['twitter.com', 'x.com', 't.co'],
+      category: 'platform',
+      remove: ['s', 'ref_src', 'ref_url', 'twclid']
+    },
+    {
+      id: 'facebook', name: 'Facebook',
+      hosts: ['facebook.com', 'fb.com', 'fb.watch', 'messenger.com'],
+      category: 'social',
+      remove: ['mibextid', 'rdid', 'share_url', 'paipv', 'eav', 'refsrc',
+        'ref', '__tn__', '__xts__', '__cft__', 'fref']
+    },
+    {
+      id: 'instagram', name: 'Instagram',
+      hosts: ['instagram.com', 'instagr.am'],
+      category: 'social',
+      remove: ['igsh', 'igshid', 'img_index']
+    },
+    {
+      id: 'tiktok', name: 'TikTok',
+      hosts: ['tiktok.com'],
+      category: 'platform',
+      remove: ['is_from_webapp', 'sender_device', 'sender_web_id',
+        'share_app_id', 'share_item_id', 'share_link_id', 'tt_from',
+        'u_code', '_r', '_t', 'checksum']
+    },
+    {
+      id: 'google', name: 'Google',
+      hosts: ['google.com', 'google.com.hk', 'google.co.jp', 'google.co.uk',
+        'google.de', 'google.fr', 'google.ca', 'google.com.au',
+        'google.co.in', 'google.es', 'google.it', 'google.com.br',
+        'google.com.mx', 'google.nl', 'google.se', 'google.pl',
+        'google.com.sg', 'google.ae', 'google.com.tr', 'google.com.sa',
+        'google.com.eg', 'google.be', 'google.at', 'google.ch',
+        'google.dk', 'google.fi', 'google.no', 'google.co.kr',
+        'google.co.nz', 'google.co.za', 'google.ru', 'google.com.tw'],
+      category: 'analytics',
+      remove: ['ved', 'ei', 'sa', 'usg', 'source', 'sclient', 'bih', 'biw',
+        'dpr', 'oq', 'gs_lcp']
+    },
+    {
+      id: 'bing', name: 'Bing',
+      hosts: ['bing.com'],
+      category: 'analytics',
+      remove: ['form', 'sp', 'qs', 'sk', 'cvid', 'pq', 'sc']
+    },
+    {
+      id: 'linkedin', name: 'LinkedIn',
+      hosts: ['linkedin.com', 'lnkd.in'],
+      category: 'social',
+      remove: ['trk', 'trkinfo', 'lipi', 'licu', 'midtoken', 'midsig']
+    },
+    {
+      id: 'reddit', name: 'Reddit',
+      hosts: ['reddit.com', 'redd.it'],
+      category: 'social',
+      remove: ['share_id', 'correlation_id', 'ref_source', 'ref']
+    },
+    {
+      id: 'pinterest', name: 'Pinterest',
+      hosts: ['pinterest.com', 'pin.it'],
+      category: 'social',
+      remove: ['nic', 'sender', 'invite_code', 'share_id']
+    },
+    {
+      id: 'spotify', name: 'Spotify',
+      hosts: ['spotify.com'],
+      category: 'platform',
+      remove: ['si', 'context', 'nd']
+    }
+  ];
+
+  var SHORTENER_HOSTS = [
+    't.co', 'bit.ly', 'tinyurl.com', 'goo.gl', 'is.gd', 'buff.ly', 'ow.ly',
+    'shorturl.at', 'rebrand.ly', 'cutt.ly', 'rb.gy', 's.id', 'v.gd',
+    't.cn', 'dwz.cn', 'url.cn', 'tb.cn', 'xhslink.com', 'v.douyin.com',
+    'youtu.be', 'b23.tv', '163cn.tv', '3.cn'
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * 4. 工具函数
+   * ------------------------------------------------------------------ */
+
+  function safeDecode(value) {
+    try {
+      return decodeURIComponent(value);
+    } catch (err) {
+      return value;
+    }
+  }
+
+  function toSet(value) {
+    if (!value) return new Set();
+    if (value instanceof Set) return value;
+    var list = Array.isArray(value) ? value : String(value).split(/[\s,，;；]+/);
+    return new Set(list.map(function (item) {
+      return String(item).trim().toLowerCase();
+    }).filter(Boolean));
+  }
+
+  function normalizeOptions(options) {
+    var opts = options || {};
+    return {
+      mode: opts.mode === 'strict' ? 'strict' : 'standard',
+      keepEmpty: !!opts.keepEmpty,
+      cleanHash: !!opts.cleanHash,
+      dedupe: !!opts.dedupe,
+      maxItems: Math.max(1, Math.min(1000, parseInt(opts.maxItems, 10) || 300)),
+      extraRemove: toSet(opts.extraRemove),
+      extraKeep: toSet(opts.extraKeep)
+    };
+  }
+
+  function hostMatches(host, domains) {
+    for (var i = 0; i < domains.length; i++) {
+      var domain = domains[i];
+      if (host === domain || host.slice(-(domain.length + 1)) === '.' + domain) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function findRule(host) {
+    for (var i = 0; i < DOMAIN_RULES.length; i++) {
+      if (hostMatches(host, DOMAIN_RULES[i].hosts)) return DOMAIN_RULES[i];
+    }
+    return null;
+  }
+
+  function isShortener(host) {
+    return hostMatches(host, SHORTENER_HOSTS);
+  }
+
+  function isPrivateHost(host) {
+    return /^(localhost|127(\.\d{1,3}){3}|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|0\.0\.0\.0|\[?::1\]?)$/.test(host);
+  }
+
+  function trimTrailingPunct(input) {
+    var out = input;
+    var punctuation = '.,;!?，。；！？、';
+    while (out.length) {
+      var last = out.charAt(out.length - 1);
+      if (punctuation.indexOf(last) !== -1) {
+        out = out.slice(0, -1);
+        continue;
+      }
+      if ((last === ')' || last === ']' || last === '}') && hasUnbalancedClose(out, last)) {
+        out = out.slice(0, -1);
+        continue;
+      }
+      break;
+    }
+    return out;
+  }
+
+  function hasUnbalancedClose(text, closeChar) {
+    var openChar = closeChar === ')' ? '(' : (closeChar === ']' ? '[' : '{');
+    var opens = text.split(openChar).length - 1;
+    var closes = text.split(closeChar).length - 1;
+    return closes > opens;
+  }
+
+  function extractFirstUrl(text) {
+    var re = /https?:\/\/[^\s<>"'`，。；！？、（）【】「」]+/i;
+    var match = text.match(re);
+    if (!match) return null;
+    return trimTrailingPunct(match[0]);
+  }
+
+  function extractUrls(text) {
+    var source = String(text == null ? '' : text);
+    var re = /https?:\/\/[^\s<>"'`，。；！？、（）【】「」]+/gi;
+    var found = [];
+    var match;
+    while ((match = re.exec(source))) {
+      var url = trimTrailingPunct(match[0]);
+      if (url) found.push(url);
+    }
+    if (found.length) return found;
+
+    // 没有 http(s):// 时，按行/空白尝试识别裸域名
+    var tokens = source.split(/[\s\r\n]+/).map(function (item) {
+      return trimTrailingPunct(item.trim());
+    }).filter(function (item) {
+      return /^(www\.|[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[\/?#]|$))/i.test(item);
+    });
+    return tokens;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. 输入预处理
+   * ------------------------------------------------------------------ */
+
+  function prepareInput(raw) {
+    var notes = [];
+    var text = String(raw == null ? '' : raw).trim();
+    if (!text) {
+      return { ok: false, code: 'EMPTY', message: '请输入一条链接。' };
+    }
+
+    var withoutInvisible = text.replace(/[\u200B-\u200D\uFEFF\u2060]/g, '');
+    if (withoutInvisible !== text) notes.push('已去除不可见字符');
+    text = withoutInvisible;
+
+    if (/&amp;|&#0*38;|&#x0*26;/i.test(text)) {
+      text = text.replace(/&amp;/gi, '&')
+        .replace(/&#0*38;/g, '&')
+        .replace(/&#x0*26;/gi, '&');
+      notes.push('已解码 HTML 转义（&amp;）');
+    }
+
+    var extracted = extractFirstUrl(text);
+    if (extracted) {
+      if (extracted !== text.trim()) notes.push('已从分享文案中提取链接');
+      text = extracted;
+    } else if (/\s/.test(text) && !/^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:[\/?#]|$)/i.test(text)) {
+      return { ok: false, code: 'NO_URL', message: '没有识别到有效链接，请检查是否包含 http:// 或 https://。' };
+    }
+
+    text = text.replace(/^[<"'“”‘’「」【】\s]+/, '')
+      .replace(/[>"'“”‘’「」【】\s]+$/, '');
+    text = trimTrailingPunct(text);
+
+    if (text.slice(0, 2) === '//') {
+      text = 'https:' + text;
+      notes.push('已补全 https://');
+    }
+
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(text)) {
+      if (/^[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[\/?#]|$)/i.test(text)) {
+        text = 'https://' + text;
+        notes.push('已自动补全 https://');
+      } else if (!/[.\/]/.test(text)) {
+        return { ok: false, code: 'NO_URL', message: '没有识别到有效链接，请粘贴完整网址。' };
+      } else {
+        return { ok: false, code: 'NO_SCHEME', message: '链接需要以 http:// 或 https:// 开头。' };
+      }
+    }
+
+    text = text.replace(/^([a-z][a-z0-9+.-]*):/i, function (m, scheme) {
+      return scheme.toLowerCase() + ':';
+    });
+
+    return { ok: true, url: text, notes: notes };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. 参数判定
+   * ------------------------------------------------------------------ */
+
+  function classify(name, host, opts, rule) {
+    if (opts.extraKeep.has(name)) {
+      return { remove: false, category: 'functional', label: '手动保留', scope: 'custom' };
+    }
+    if (NEVER_REMOVE.has(name)) {
+      return { remove: false, category: 'functional', label: '功能参数', scope: 'never' };
+    }
+    if (opts.extraRemove.has(name)) {
+      return {
+        remove: true, category: 'custom', label: CATEGORY_LABELS.custom,
+        scope: 'custom', reason: '自定义移除'
+      };
+    }
+
+    if (rule) {
+      if (rule.keep && rule.keep.indexOf(name) !== -1) {
+        return { remove: false, category: 'functional', label: '功能参数', scope: 'domain' };
+      }
+      if (rule.remove && rule.remove.indexOf(name) !== -1) {
+        return {
+          remove: true, category: rule.category, label: CATEGORY_LABELS[rule.category],
+          scope: 'domain', reason: rule.name + '规则'
+        };
+      }
+      if (opts.mode === 'strict' && rule.strictRemove && rule.strictRemove.indexOf(name) !== -1) {
+        return {
+          remove: true, category: 'session', label: CATEGORY_LABELS.session,
+          scope: 'strict', reason: '严格模式'
+        };
+      }
+    }
+
+    var globalCategory = GLOBAL_EXACT.get(name);
+    if (globalCategory) {
+      return {
+        remove: true, category: globalCategory, label: CATEGORY_LABELS[globalCategory],
+        scope: 'global', reason: '通用跟踪参数'
+      };
+    }
+    for (var i = 0; i < GLOBAL_PREFIXES.length; i++) {
+      if (GLOBAL_PREFIXES[i][0].test(name)) {
+        var category = GLOBAL_PREFIXES[i][1];
+        return {
+          remove: true, category: category, label: CATEGORY_LABELS[category],
+          scope: 'global', reason: '通用跟踪参数'
+        };
+      }
+    }
+
+    if (opts.mode === 'strict') {
+      return {
+        remove: true, category: 'strict', label: CATEGORY_LABELS.strict,
+        scope: 'strict', reason: '严格模式：只保留功能参数'
+      };
+    }
+
+    return { remove: false, category: 'other', label: '普通参数', scope: 'standard' };
+  }
+
+  function cleanQuery(rawQuery, host, opts, rule, removed, kept) {
+    if (!rawQuery) return '';
+    var segments = rawQuery.split('&');
+    var output = [];
+
+    for (var i = 0; i < segments.length; i++) {
+      var segment = segments[i];
+      if (!segment) continue;
+
+      var eq = segment.indexOf('=');
+      var hasEquals = eq !== -1;
+      var rawName = hasEquals ? segment.slice(0, eq) : segment;
+      var rawValue = hasEquals ? segment.slice(eq + 1) : '';
+      var decodedName = safeDecode(rawName).trim();
+
+      if (!decodedName) continue;
+      var name = decodedName.toLowerCase();
+      var verdict = classify(name, host, opts, rule);
+
+      if (verdict.remove) {
+        removed.push({
+          name: decodedName,
+          value: rawValue,
+          category: verdict.category,
+          label: verdict.label,
+          scope: verdict.scope,
+          reason: verdict.reason
+        });
+        continue;
+      }
+
+      if (hasEquals && rawValue === '' && !opts.keepEmpty) continue;
+
+      output.push(segment);
+      kept.push({
+        name: decodedName,
+        value: rawValue,
+        category: verdict.category,
+        label: verdict.label,
+        scope: verdict.scope
+      });
+    }
+
+    return output.join('&');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. 警告
+   * ------------------------------------------------------------------ */
+
+  function buildWarnings(url, original, removed, kept) {
+    var warnings = [];
+
+    if (url.username || url.password) {
+      warnings.push({ type: 'danger', text: '链接包含账号或密码信息，公开分享前请删除。' });
+    }
+
+    var sensitive = ['pass_ticket', 'access_token', 'token', 'secret', 'sig',
+      'signature', 'key', 'exportkey'];
+    var keptNames = new Set(kept.map(function (item) { return item.name.toLowerCase(); }));
+    var hits = sensitive.filter(function (name) { return keptNames.has(name); });
+    if (hits.length) {
+      warnings.push({
+        type: 'warn',
+        text: '链接包含敏感参数 ' + hits.join('、') + '，请确认分享对象是否可信。'
+      });
+    }
+
+    if (isShortener(url.hostname)) {
+      warnings.push({
+        type: 'info',
+        text: '这是短链，净化不会展开它；如需查看真实地址，请先在浏览器中打开。'
+      });
+    }
+    if (isPrivateHost(url.hostname)) {
+      warnings.push({ type: 'warn', text: '这是内网或本机地址，其他人可能无法访问。' });
+    }
+    if (url.hostname.indexOf('xn--') !== -1) {
+      warnings.push({ type: 'warn', text: '域名包含 Punycode（xn--），注意仿冒网站。' });
+    }
+    if (/[\u0400-\u04FF\u0370-\u03FF]/.test(url.hostname)) {
+      warnings.push({ type: 'danger', text: '域名混用了拉丁字母与其他字符，可能是仿冒域名。' });
+    }
+    if (original.length > 2000) {
+      warnings.push({ type: 'info', text: '链接超过 2000 字符，部分平台可能会截断。' });
+    }
+    if (url.protocol === 'http:') {
+      warnings.push({ type: 'info', text: '链接使用 HTTP，传输内容可能被窃听。' });
+    }
+    if (!url.search && !url.hash && !removed.length) {
+      warnings.push({ type: 'info', text: '链接没有查询参数，已经很干净。' });
+    }
+
+    return warnings;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. 主入口
+   * ------------------------------------------------------------------ */
+
+  function cleanUrl(raw, options) {
+    var opts = normalizeOptions(options);
+    var prepared = prepareInput(raw);
+
+    if (!prepared.ok) {
+      return {
+        ok: false, code: prepared.code, message: prepared.message,
+        input: String(raw == null ? '' : raw)
+      };
+    }
+
+    var url;
+    try {
+      url = new URL(prepared.url);
+    } catch (err) {
+      return {
+        ok: false, code: 'INVALID', message: 'URL 格式无效，请检查链接是否完整。',
+        input: String(raw == null ? '' : raw)
+      };
+    }
+
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+      return {
+        ok: false, code: 'UNSUPPORTED_SCHEME',
+        message: '仅支持 http:// 或 https:// 链接。',
+        input: String(raw == null ? '' : raw)
+      };
+    }
+    if (!url.hostname) {
+      return {
+        ok: false, code: 'NO_HOST', message: '链接缺少域名。',
+        input: String(raw == null ? '' : raw)
+      };
+    }
+
+    var host = url.hostname.toLowerCase();
+    var rule = findRule(host);
+    var removed = [];
+    var kept = [];
+
+    var query = url.search.indexOf('?') === 0 ? url.search.slice(1) : url.search;
+    var cleanedQuery = cleanQuery(query, host, opts, rule, removed, kept);
+
+    var hash = url.hash;
+    if (opts.cleanHash && hash.length > 1) {
+      var hashBody = hash.slice(1);
+      var qIndex = hashBody.indexOf('?');
+      if (qIndex !== -1) {
+        var hashQuery = cleanQuery(hashBody.slice(qIndex + 1), host, opts, rule, removed, kept);
+        hash = '#' + hashBody.slice(0, qIndex) + (hashQuery ? '?' + hashQuery : '');
+      }
+    }
+
+    var auth = '';
+    if (url.username) {
+      auth = url.username + (url.password ? ':' + url.password : '') + '@';
+    }
+    var base = url.protocol + '//' + auth + url.host + url.pathname;
+    var cleaned = base + (cleanedQuery ? '?' + cleanedQuery : '') + hash;
+
+    var savedChars = prepared.url.length - cleaned.length;
+    var savedPercent = prepared.url.length
+      ? Math.max(0, Math.min(100, Math.round((savedChars / prepared.url.length) * 100)))
+      : 0;
+
+    var warnings = buildWarnings(url, prepared.url, removed, kept);
+
+    return {
+      ok: true,
+      version: VERSION,
+      input: String(raw == null ? '' : raw),
+      original: prepared.url,
+      cleaned: cleaned,
+      host: url.host,
+      hostname: url.hostname,
+      protocol: url.protocol,
+      path: url.pathname,
+      hash: hash,
+      removed: removed,
+      kept: kept,
+      removedCount: removed.length,
+      keptCount: kept.length,
+      savedChars: savedChars,
+      savedPercent: savedPercent,
+      warnings: warnings,
+      notes: prepared.notes,
+      ruleId: rule ? rule.id : null,
+      ruleName: rule ? rule.name : '通用规则',
+      isClean: removed.length === 0,
+      mode: opts.mode
+    };
+  }
+
+  function cleanBatch(text, options) {
+    var opts = normalizeOptions(options);
+    var urls = extractUrls(text);
+    var limited = urls.slice(0, opts.maxItems);
+    var seen = new Set();
+    var items = [];
+    var duplicates = 0;
+
+    for (var i = 0; i < limited.length; i++) {
+      var raw = limited[i];
+      var key = raw.trim();
+      if (opts.dedupe) {
+        if (seen.has(key)) {
+          duplicates += 1;
+          continue;
+        }
+        seen.add(key);
+      }
+      items.push(cleanUrl(raw, opts));
+    }
+
+    var okCount = 0;
+    var failed = 0;
+    var removedTotal = 0;
+    var savedTotal = 0;
+    items.forEach(function (item) {
+      if (item.ok) {
+        okCount += 1;
+        removedTotal += item.removedCount;
+        savedTotal += Math.max(0, item.savedChars);
+      } else {
+        failed += 1;
+      }
+    });
+
+    return {
+      items: items,
+      total: limited.length,
+      ok: okCount,
+      failed: failed,
+      duplicates: duplicates,
+      truncated: urls.length > limited.length,
+      removedTotal: removedTotal,
+      savedTotal: savedTotal
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. 导出
+   * ------------------------------------------------------------------ */
+
+  var LinkPure = {
+    VERSION: VERSION,
+    CATEGORY_LABELS: CATEGORY_LABELS,
+    NEVER_REMOVE: NEVER_REMOVE,
+    DOMAIN_RULES: DOMAIN_RULES,
+    GLOBAL_EXACT: GLOBAL_EXACT,
+    SHORTENER_HOSTS: SHORTENER_HOSTS,
+    cleanUrl: cleanUrl,
+    cleanBatch: cleanBatch,
+    extractUrls: extractUrls,
+    prepareInput: prepareInput,
+    findRule: findRule,
+    isShortener: isShortener
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LinkPure;
+  }
+  root.LinkPure = LinkPure;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+  <script>
+/*!
+ * LinkPure UI — 无依赖，所有状态只在本地。
+ */
+(function () {
+  'use strict';
+
+  var LP = window.LinkPure;
+  if (!LP) return;
+
+  var KEY_SETTINGS = 'linkpure.settings.v1';
+  var KEY_HISTORY = 'linkpure.history.v1';
+
+  var DEFAULT_SETTINGS = {
+    theme: 'auto',
+    mode: 'standard',
+    saveHistory: true,
+    keepEmpty: false,
+    cleanHash: false,
+    extraRemove: '',
+    extraKeep: '',
+    historyLimit: 100
+  };
+
+  var $ = function (selector, root) { return (root || document).querySelector(selector); };
+  var $$ = function (selector, root) {
+    return Array.prototype.slice.call((root || document).querySelectorAll(selector));
+  };
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function icon(name, cls) {
+    return '<svg class="icon ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
+
+  function truncate(value, length) {
+    var text = String(value == null ? '' : value);
+    return text.length > length ? text.slice(0, length - 1) + '…' : text;
+  }
+
+  function uid() {
+    return Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
+  }
+
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (err) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  var state = {
+    tab: 'single',
+    settings: loadSettings(),
+    history: loadHistory(),
+    result: null,
+    batch: null,
+    session: { count: 0, removed: 0, saved: 0 },
+    historyQuery: '',
+    lastInput: '',
+    sampleIndex: 0
+  };
+
+  var toastTimer = null;
+  var inputTimer = null;
+  var lastFocus = null;
+
+  var SAMPLES = {
+    taobao: {
+      label: '淘宝商品',
+      url: 'https://item.taobao.com/item.htm?id=718239405612&spm=a1z10.5-c-s.w4002-24586123456.12.3f8e72d9Xk2LmN&ali_trackid=2:mm_123456789_987654321_10987654321:1700000000_1_2_3&scm=1007.40986.456789.0'
+    },
+    douyin: {
+      label: '抖音分享',
+      url: 'https://v.douyin.com/iRNBho6u/?previous_page=app_code_link&region=CN&mid=7123456789012345678&u_code=abc123&iid=1234567890123456789&with_sec_did=1&share_token=8f3c2b1a-4d5e-6f70-8a9b-0c1d2e3f4a5b&tt_from=copy_link&utm_source=copy&utm_medium=android'
+    },
+    wechat: {
+      label: '微信文章',
+      url: 'https://mp.weixin.qq.com/s/AbCdEfGhIjKlMnOpQrStUv?chksm=8f3c2b1a4d5e6f708a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e&scene=27&subscene=10000&sessionid=1700000000&clicktime=1700000001&enterid=1700000002&ascene=0&devicetype=android-34&version=28002f2f&nettype=wifi&lang=zh_CN&fontScale=100&exportkey=n_ChQIAhIQ%2Fabc123&pass_ticket=secret_ticket_value'
+    },
+    bilibili: {
+      label: 'B 站视频',
+      url: 'https://www.bilibili.com/video/BV1xx411c7mD/?p=1&vd_source=8f3c2b1a4d5e6f708a9b0c1d2e3f4a5b&unique_k=AbCdEfG&share_source=copy_web&share_medium=android&share_plat=android&share_tag=s_i&timestamp=1700000000'
+    },
+    amazon: {
+      label: 'Amazon 商品',
+      url: 'https://www.amazon.com/dp/B08N5WRWNW?tag=affiliate-20&th=1&psc=1&ref_=cm_sw_r_cp_ud_dp_ABCDEF&qid=1700000000&sr=8-1&linkCode=ll1&creativeASIN=B08N5WRWNW'
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Boot
+   * ------------------------------------------------------------------ */
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+  function init() {
+    applyTheme();
+    setModeUI();
+    bind();
+    renderEmpty();
+    renderHistory();
+    updateStats();
+    updateHistoryCount();
+
+    var hash = (location.hash || '').replace('#', '');
+    if (hash === 'batch' || hash === 'history' || hash === 'single') {
+      switchTab(hash, true);
+    }
+
+    try {
+      var media = window.matchMedia('(prefers-color-scheme: dark)');
+      media.addEventListener('change', function () {
+        if (state.settings.theme === 'auto') applyTheme();
+      });
+    } catch (err) { /* older browser */ }
+  }
+
+  function loadSettings() {
+    var saved = readJSON(KEY_SETTINGS, {}) || {};
+    var settings = {};
+    Object.keys(DEFAULT_SETTINGS).forEach(function (key) {
+      settings[key] = Object.prototype.hasOwnProperty.call(saved, key)
+        ? saved[key]
+        : DEFAULT_SETTINGS[key];
+    });
+    if (['auto', 'light', 'dark'].indexOf(settings.theme) === -1) settings.theme = 'auto';
+    if (['standard', 'strict'].indexOf(settings.mode) === -1) settings.mode = 'standard';
+    settings.historyLimit = Math.max(20, Math.min(500, parseInt(settings.historyLimit, 10) || 100));
+    return settings;
+  }
+
+  function loadHistory() {
+    var list = readJSON(KEY_HISTORY, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (item) {
+      return item && typeof item.cleaned === 'string' && typeof item.original === 'string';
+    }).slice(0, 500);
+  }
+
+  function saveSettings() {
+    writeJSON(KEY_SETTINGS, state.settings);
+  }
+
+  function saveHistory() {
+    return writeJSON(KEY_HISTORY, state.history);
+  }
+
+  function getOptions() {
+    return {
+      mode: state.settings.mode,
+      keepEmpty: state.settings.keepEmpty,
+      cleanHash: state.settings.cleanHash,
+      extraRemove: state.settings.extraRemove,
+      extraKeep: state.settings.extraKeep
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Theme & tabs
+   * ------------------------------------------------------------------ */
+
+  function applyTheme() {
+    var theme = state.settings.theme;
+    var dark = theme === 'dark';
+    if (theme === 'auto') {
+      try {
+        dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (err) {
+        dark = false;
+      }
+    }
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+    var btn = $('#themeBtn');
+    if (btn) {
+      btn.title = dark ? '切换到浅色' : '切换到深色';
+    }
+  }
+
+  function toggleTheme() {
+    var current = document.documentElement.getAttribute('data-theme');
+    state.settings.theme = current === 'dark' ? 'light' : 'dark';
+    saveSettings();
+    applyTheme();
+  }
+
+  function switchTab(tab, silent) {
+    if (['single', 'batch', 'history'].indexOf(tab) === -1) tab = 'single';
+    state.tab = tab;
+
+    $$('.tab').forEach(function (button) {
+      var active = button.getAttribute('data-tab') === tab;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    ['single', 'batch', 'history'].forEach(function (name) {
+      var panel = $('#panel-' + name);
+      if (panel) panel.hidden = name !== tab;
+    });
+
+    if (tab === 'history') renderHistory();
+    if (tab === 'batch') updateBatchCount();
+
+    if (!silent) {
+      try {
+        history.replaceState(null, '', '#' + tab);
+      } catch (err) { /* file:// */ }
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Events
+   * ------------------------------------------------------------------ */
+
+  function bind() {
+    $$('.tab').forEach(function (button) {
+      button.addEventListener('click', function () {
+        switchTab(button.getAttribute('data-tab'));
+      });
+    });
+
+    $('#themeBtn').addEventListener('click', toggleTheme);
+    $('#settingsBtn').addEventListener('click', openSettings);
+
+    var input = $('#urlInput');
+    input.addEventListener('input', onInput);
+    input.addEventListener('keydown', function (event) {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        manualClean();
+      }
+    });
+
+    $('#cleanBtn').addEventListener('click', manualClean);
+    $('#pasteBtn').addEventListener('click', pasteFromClipboard);
+    $('#clearInputBtn').addEventListener('click', function () {
+      input.value = '';
+      state.result = null;
+      renderEmpty();
+      input.focus();
+    });
+
+    $('#sampleBtn').addEventListener('click', function () {
+      var keys = Object.keys(SAMPLES);
+      var key = keys[state.sampleIndex % keys.length];
+      state.sampleIndex += 1;
+      loadSample(key);
+    });
+
+    $$('.seg').forEach(function (button) {
+      button.addEventListener('click', function () {
+        state.settings.mode = button.getAttribute('data-mode');
+        saveSettings();
+        setModeUI();
+        if ($('#urlInput').value.trim()) {
+          var result = LP.cleanUrl($('#urlInput').value, getOptions());
+          if (result.ok) {
+            state.result = result;
+            renderResult(result, true);
+          }
+        }
+      });
+    });
+
+    $('#result').addEventListener('click', onResultClick);
+
+    $('#batchInput').addEventListener('input', updateBatchCount);
+    $('#batchRun').addEventListener('click', runBatch);
+    $('#batchClear').addEventListener('click', function () {
+      $('#batchInput').value = '';
+      $('#batchResult').innerHTML = '';
+      state.batch = null;
+      updateBatchCount();
+    });
+    $('#batchSample').addEventListener('click', function () {
+      var text = Object.keys(SAMPLES).map(function (key) { return SAMPLES[key].url; }).join('\n');
+      $('#batchInput').value = text;
+      updateBatchCount();
+      runBatch();
+    });
+    $('#batchResult').addEventListener('click', onBatchClick);
+
+    $('#historySearch').addEventListener('input', function () {
+      state.historyQuery = this.value;
+      renderHistory();
+    });
+    $('#historyList').addEventListener('click', onHistoryClick);
+    $('#historyClear').addEventListener('click', function () {
+      if (!state.history.length) {
+        toast('历史记录已经是空的');
+        return;
+      }
+      confirmDialog('清空全部历史？', '这会删除本机保存的 ' + state.history.length + ' 条记录，无法恢复。', function () {
+        state.history = [];
+        saveHistory();
+        renderHistory();
+        updateHistoryCount();
+        toast('历史记录已清空', 'success');
+      }, '确认清空');
+    });
+    $('#historyExport').addEventListener('click', exportHistory);
+
+    $('#resetStats').addEventListener('click', function () {
+      state.session = { count: 0, removed: 0, saved: 0 };
+      updateStats();
+      toast('本次会话统计已重置');
+    });
+
+    document.addEventListener('keydown', function (event) {
+      var mod = event.metaKey || event.ctrlKey;
+      if (mod && event.key === 'Enter') {
+        if (state.tab === 'single') {
+          event.preventDefault();
+          manualClean();
+        } else if (state.tab === 'batch') {
+          event.preventDefault();
+          runBatch();
+        }
+      }
+      if (mod && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        switchTab('single');
+        $('#urlInput').focus();
+      }
+      if (event.key === 'Escape') closeModal();
+    });
+  }
+
+  function onInput() {
+    var input = $('#urlInput');
+    var raw = input.value.trim();
+    window.clearTimeout(inputTimer);
+
+    if (!raw) {
+      state.result = null;
+      renderEmpty();
+      return;
+    }
+
+    inputTimer = window.setTimeout(function () {
+      var result = LP.cleanUrl(input.value, getOptions());
+      if (result.ok) {
+        state.result = result;
+        renderResult(result, true);
+      }
+    }, 220);
+  }
+
+  function pasteFromClipboard() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      toast('浏览器不支持读取剪贴板，请手动粘贴', 'error');
+      $('#urlInput').focus();
+      return;
+    }
+    navigator.clipboard.readText().then(function (text) {
+      if (!text) {
+        toast('剪贴板是空的');
+        return;
+      }
+      $('#urlInput').value = text;
+      manualClean();
+    }).catch(function () {
+      toast('读取剪贴板失败，请手动粘贴', 'error');
+      $('#urlInput').focus();
+    });
+  }
+
+  function loadSample(key) {
+    var sample = SAMPLES[key];
+    if (!sample) return;
+    switchTab('single');
+    $('#urlInput').value = sample.url;
+    $('#urlInput').focus();
+    manualClean();
+  }
+
+  function manualClean() {
+    var input = $('#urlInput');
+    var result = LP.cleanUrl(input.value, getOptions());
+    state.result = result;
+    renderResult(result, false);
+
+    if (result.ok) {
+      track(result);
+      if (state.settings.saveHistory) recordHistory(result);
+      toast(result.isClean ? '这条链接本来就很干净' : '已移除 ' + result.removedCount + ' 个参数', 'success');
+    } else {
+      input.classList.add('is-error');
+      window.setTimeout(function () { input.classList.remove('is-error'); }, 500);
+      toast(result.message, 'error');
+    }
+  }
+
+  function track(result) {
+    state.session.count += 1;
+    state.session.removed += result.removedCount;
+    state.session.saved += Math.max(0, result.savedChars);
+    updateStats();
+  }
+
+  function updateStats() {
+    $('#statCount').textContent = String(state.session.count);
+    $('#statRemoved').textContent = String(state.session.removed);
+    $('#statSaved').textContent = String(state.session.saved);
+    $('#statNote').textContent = state.session.count
+      ? '平均每条减少 ' + Math.round(state.session.saved / state.session.count) + ' 字符'
+      : '还没有净化记录';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Result rendering
+   * ------------------------------------------------------------------ */
+
+  function renderEmpty() {
+    $('#result').innerHTML = [
+      '<div class="empty-card">',
+      '<div class="empty-art">' + icon('link') + '</div>',
+      '<h2>粘贴一条链接，看看能瘦多少</h2>',
+      '<p>所有处理都在本地完成。支持从「【淘宝】…」这类分享文案里自动提取链接，也支持直接粘贴没有 http:// 的域名。</p>',
+      '<div class="samples">',
+      '<button class="sample" type="button" data-sample="taobao">淘宝商品</button>',
+      '<button class="sample" type="button" data-sample="douyin">抖音分享</button>',
+      '<button class="sample" type="button" data-sample="wechat">微信文章</button>',
+      '<button class="sample" type="button" data-sample="bilibili">B 站视频</button>',
+      '<button class="sample" type="button" data-sample="amazon">Amazon</button>',
+      '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  function renderResult(result, live) {
+    if (!result) {
+      renderEmpty();
+      return;
+    }
+    if (!result.ok) {
+      $('#result').innerHTML = errorHTML(result);
+      return;
+    }
+    $('#result').innerHTML = resultHTML(result);
+  }
+
+  function errorHTML(result) {
+    return [
+      '<div class="error-card">',
+      '<div class="error-icon">' + icon('alert') + '</div>',
+      '<div>',
+      '<h3>这条链接没能处理</h3>',
+      '<p>' + esc(result.message) + '</p>',
+      '<ul>',
+      '<li>确认链接以 <code>http://</code> 或 <code>https://</code> 开头；</li>',
+      '<li>如果粘贴的是分享文案，确认里面包含完整链接；</li>',
+      '<li>链接里不要有换行、空格或多余的中文标点。</li>',
+      '</ul>',
+      '</div>',
+      '</div>'
+    ].join('');
+  }
+
+  function resultHTML(result) {
+    var saved = result.savedChars;
+    var score;
+    var scoreLabel;
+    if (saved > 0) {
+      score = '-' + result.savedPercent + '%';
+      scoreLabel = '字符减少';
+    } else if (saved < 0) {
+      score = '+' + Math.abs(result.savedPercent) + '%';
+      scoreLabel = '规范化后变长';
+    } else {
+      score = '0%';
+      scoreLabel = '长度不变';
+    }
+
+    var headline = result.isClean ? '没有发现跟踪参数' : '已净化完成';
+    var sub = result.isClean
+      ? '这条链接本来就很干净，可以直接分享。'
+      : '移除了 ' + result.removedCount + ' 个参数，保留 ' + result.keptCount + ' 个功能 / 普通参数。';
+    var notes = result.notes && result.notes.length ? result.notes.join(' · ') : '';
+
+    var statusIcon = result.isClean ? 'check' : 'sparkles';
+
+    var params = '';
+    if (result.removedCount || result.keptCount) {
+      var groups = groupRemoved(result.removed);
+      var paramBody = '';
+
+      groups.forEach(function (group) {
+        paramBody += '<div class="param-group">';
+        paramBody += '<div class="param-group-title">' + esc(group.label) + ' · ' + group.items.length + '</div>';
+        paramBody += '<table class="param-table"><tbody>';
+        group.items.forEach(function (item) {
+          paramBody += '<tr>';
+          paramBody += '<td class="p-name">' + esc(item.name) + '</td>';
+          paramBody += '<td class="p-value" title="' + esc(item.value) + '">' +
+            (item.value ? esc(truncate(item.value, 44)) : '<span class="muted">—</span>') + '</td>';
+          paramBody += '<td class="p-scope"><span class="badge" data-cat="' + esc(item.category) + '">' +
+            esc(scopeLabel(item.scope)) + '</span></td>';
+          paramBody += '</tr>';
+        });
+        paramBody += '</tbody></table></div>';
+      });
+
+      var keptNames = [];
+      result.kept.forEach(function (item) {
+        if (keptNames.indexOf(item.name) === -1) keptNames.push(item.name);
+      });
+      if (keptNames.length) {
+        paramBody += '<div class="kept-line"><span>保留</span>';
+        keptNames.slice(0, 12).forEach(function (name) {
+          paramBody += '<code>' + esc(name) + '</code>';
+        });
+        if (keptNames.length > 12) {
+          paramBody += '<span>+' + (keptNames.length - 12) + '</span>';
+        }
+        paramBody += '</div>';
+      }
+
+      params = [
+        '<details class="params">',
+        '<summary>' + icon('chevron') + '参数明细',
+        '<span class="param-count">移除 ' + result.removedCount + ' · 保留 ' + result.keptCount + '</span>',
+        '</summary>',
+        '<div class="param-body">' + paramBody + '</div>',
+        '</details>'
+      ].join('');
+    }
+
+    var notices = '';
+    if (result.warnings && result.warnings.length) {
+      notices = '<div class="notices">' + result.warnings.map(function (warning) {
+        var noticeIcon = warning.type === 'info' ? 'lock' : 'alert';
+        return '<div class="notice ' + warning.type + '">' + icon(noticeIcon) +
+          '<span>' + esc(warning.text) + '</span></div>';
+      }).join('') + '</div>';
+    }
+
+    var progress = saved > 0 ? result.savedPercent : 0;
+
+    return [
+      '<div class="result-card">',
+      '<div class="result-head">',
+      '<div class="status-icon">' + icon(statusIcon) + '</div>',
+      '<div>',
+      '<div class="result-title">' + esc(headline) +
+      '<span class="rule-chip">' + esc(result.ruleName) + '</span>' +
+      (result.mode === 'strict' ? '<span class="rule-chip">严格</span>' : '') +
+      '</div>',
+      '<div class="result-sub">' + esc(sub) + (notes ? ' · ' + esc(notes) : '') + '</div>',
+      '</div>',
+      '<div class="result-score"><strong>' + score + '</strong><span>' + scoreLabel + '</span></div>',
+      '</div>',
+      '<div class="saved-bar"><i style="width:' + progress + '%"></i></div>',
+      '<div class="compare">',
+      '<div class="url-row"><span class="url-label">原始</span><code class="url-code">' +
+      markOriginal(result) + '</code></div>',
+      '<div class="url-row clean"><span class="url-label">净化后</span><code class="url-code">' +
+      esc(result.cleaned) + '</code>',
+      '<button class="url-copy" type="button" data-act="copy" title="复制净化链接" aria-label="复制净化链接">' +
+      icon('copy') + '</button></div>',
+      '</div>',
+      '<div class="result-actions">',
+      '<button class="btn btn-primary btn-sm" type="button" data-act="copy">' + icon('copy') + '复制净化链接</button>',
+      '<button class="btn btn-sm" type="button" data-act="open">' + icon('external') + '打开</button>',
+      '<button class="btn btn-sm" type="button" data-act="qr">' + icon('qr') + '二维码</button>',
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="restore">' + icon('refresh') + '还原</button>',
+      '</div>',
+      params,
+      notices,
+      '</div>'
+    ].join('');
+  }
+
+  function groupRemoved(list) {
+    var groups = [];
+    var map = new Map();
+    list.forEach(function (item) {
+      var key = item.label || item.category || '其他';
+      if (!map.has(key)) {
+        map.set(key, { label: key, items: [] });
+        groups.push(map.get(key));
+      }
+      map.get(key).items.push(item);
+    });
+    return groups;
+  }
+
+  function scopeLabel(scope) {
+    if (scope === 'domain') return '域名规则';
+    if (scope === 'strict') return '严格模式';
+    if (scope === 'custom') return '自定义';
+    if (scope === 'never') return '白名单';
+    return '通用规则';
+  }
+
+  function markOriginal(result) {
+    var question = result.original.indexOf('?');
+    if (question === -1) return esc(result.original);
+
+    var base = result.original.slice(0, question);
+    var query = result.original.slice(question + 1);
+    var removedNames = {};
+    result.removed.forEach(function (item) {
+      removedNames[item.name.toLowerCase()] = true;
+    });
+
+    var parts = query.split('&').map(function (segment) {
+      var rawName = segment.split('=')[0];
+      var name;
+      try {
+        name = decodeURIComponent(rawName);
+      } catch (err) {
+        name = rawName;
+      }
+      return removedNames[name.toLowerCase()]
+        ? '<s>' + esc(segment) + '</s>'
+        : esc(segment);
+    });
+
+    return esc(base) + '?' + parts.join('&amp;<wbr>');
+  }
+
+  function onResultClick(event) {
+    var sample = event.target.closest('[data-sample]');
+    if (sample) {
+      loadSample(sample.getAttribute('data-sample'));
+      return;
+    }
+
+    var trigger = event.target.closest('[data-act]');
+    if (!trigger) return;
+
+    var action = trigger.getAttribute('data-act');
+    var result = state.result;
+    if (!result || !result.ok) return;
+
+    if (action === 'copy') {
+      copyText(result.cleaned);
+    } else if (action === 'open') {
+      window.open(result.cleaned, '_blank', 'noopener');
+    } else if (action === 'qr') {
+      showQR(result.cleaned);
+    } else if (action === 'restore') {
+      $('#urlInput').value = result.original;
+      $('#urlInput').focus();
+      var restored = LP.cleanUrl(result.original, getOptions());
+      state.result = restored;
+      renderResult(restored, true);
+      toast('已还原为原始链接');
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Clipboard / QR / download
+   * ------------------------------------------------------------------ */
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast('已复制到剪贴板', 'success');
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+      return;
+    }
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', 'readonly');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    toast(ok ? '已复制到剪贴板' : '复制失败，请手动选择链接', ok ? 'success' : 'error');
+  }
+
+  function showQR(url) {
+    var svg = '';
+    try {
+      if (typeof qrcode === 'function') {
+        var qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        svg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      }
+    } catch (err) {
+      svg = '';
+    }
+
+    openModal([
+      '<div class="modal-head"><h2>扫码打开</h2>',
+      '<button class="icon-btn" type="button" data-close aria-label="关闭">' + icon('x') + '</button></div>',
+      svg
+        ? '<div class="qr-wrap">' + svg + '</div>'
+        : '<p class="modal-text">链接太长，无法生成二维码。可以复制链接后发送到手机。</p>',
+      '<code class="qr-url">' + esc(url) + '</code>',
+      '<div class="modal-actions">',
+      svg ? '<button class="btn btn-sm" type="button" id="qrDownload">' + icon('download') + '下载 SVG</button>' : '',
+      '<button class="btn btn-primary btn-sm" type="button" data-close>关闭</button>',
+      '</div>'
+    ].join(''));
+
+    if (svg) {
+      $('#qrDownload').addEventListener('click', function () {
+        downloadText('linkpure-qr.svg', svg, 'image/svg+xml');
+      });
+    }
+  }
+
+  function downloadText(filename, content, mime) {
+    var blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    window.setTimeout(function () {
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }, 800);
+  }
+
+  function csvCell(value) {
+    return '"' + String(value == null ? '' : value).replace(/"/g, '""') + '"';
+  }
+
+  function toCSV(rows) {
+    return '\uFEFF' + rows.map(function (row) {
+      return row.map(csvCell).join(',');
+    }).join('\r\n');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Batch
+   * ------------------------------------------------------------------ */
+
+  function updateBatchCount() {
+    var urls = LP.extractUrls($('#batchInput').value);
+    $('#batchCount').textContent = '识别到 ' + urls.length + ' 条';
+  }
+
+  function runBatch() {
+    var text = $('#batchInput').value;
+    if (!text.trim()) {
+      toast('先粘贴一些链接', 'error');
+      $('#batchInput').focus();
+      return;
+    }
+
+    var options = getOptions();
+    options.dedupe = $('#dedupe').checked;
+    var result = LP.cleanBatch(text, options);
+    state.batch = result;
+    renderBatch(result);
+
+    var savedCount = 0;
+    result.items.forEach(function (item) {
+      if (item.ok) {
+        savedCount += 1;
+        track(item);
+        if (state.settings.saveHistory) recordHistory(item);
+      }
+    });
+
+    if (savedCount) {
+      toast('成功处理 ' + savedCount + ' 条链接', 'success');
+    } else {
+      toast('没有识别到可处理的链接', 'error');
+    }
+  }
+
+  function renderBatch(result) {
+    if (!result.items.length) {
+      $('#batchResult').innerHTML = [
+        '<div class="empty-card" style="margin-top:16px">',
+        '<div class="empty-art">' + icon('layers') + '</div>',
+        '<h2>没有识别到链接</h2>',
+        '<p>每行放一条链接，或直接粘贴一段包含链接的分享文案。</p>',
+        '</div>'
+      ].join('');
+      return;
+    }
+
+    var rows = result.items.map(function (item, index) {
+      if (!item.ok) {
+        return [
+          '<tr>',
+          '<td class="num">' + (index + 1) + '</td>',
+          '<td><span class="status-dot status-bad">失败</span></td>',
+          '<td class="row-url"><code title="' + esc(item.input) + '">' + esc(item.input) + '</code></td>',
+          '<td class="row-url"><code>' + esc(item.message) + '</code></td>',
+          '<td>—</td>',
+          '<td></td>',
+          '</tr>'
+        ].join('');
+      }
+      return [
+        '<tr>',
+        '<td class="num">' + (index + 1) + '</td>',
+        '<td><span class="status-dot status-ok">成功</span></td>',
+        '<td class="row-url"><code title="' + esc(item.original) + '">' + esc(item.original) + '</code>',
+        '<div class="row-meta">' + esc(item.ruleName) + '</div></td>',
+        '<td class="row-url clean"><code title="' + esc(item.cleaned) + '">' + esc(item.cleaned) + '</code>',
+        '<div class="row-meta">节省 ' + Math.max(0, item.savedChars) + ' 字符</div></td>',
+        '<td><span class="badge" data-cat="global">' + item.removedCount + '</span></td>',
+        '<td><div class="table-actions">',
+        '<button class="icon-btn sm" type="button" data-batch-copy="' + index + '" title="复制">' + icon('copy') + '</button>',
+        '<button class="icon-btn sm" type="button" data-batch-open="' + index + '" title="打开">' + icon('external') + '</button>',
+        '</div></td>',
+        '</tr>'
+      ].join('');
+    }).join('');
+
+    var summary = [
+      '<div class="batch-summary">',
+      '<span class="stat-pill accent"><strong>' + result.ok + '</strong>成功</span>',
+      '<span class="stat-pill"><strong>' + result.failed + '</strong>失败</span>',
+      '<span class="stat-pill"><strong>' + result.removedTotal + '</strong>参数移除</span>',
+      '<span class="stat-pill"><strong>' + result.savedTotal + '</strong>字符节省</span>',
+      result.duplicates ? '<span class="stat-pill"><strong>' + result.duplicates + '</strong>重复跳过</span>' : '',
+      result.truncated ? '<span class="stat-pill"><strong>!</strong>超出上限，只处理前 300 条</span>' : '',
+      '</div>'
+    ].join('');
+
+    $('#batchResult').innerHTML = [
+      summary,
+      '<div class="table-wrap"><table class="batch-table">',
+      '<thead><tr><th>#</th><th>状态</th><th>原始链接</th><th>净化后</th><th>移除</th><th></th></tr></thead>',
+      '<tbody>' + rows + '</tbody>',
+      '</table></div>',
+      '<div class="batch-actions">',
+      '<button class="btn btn-primary btn-sm" type="button" data-batch-act="copy-all">' + icon('copy') + '复制全部成功项</button>',
+      '<button class="btn btn-sm" type="button" data-batch-act="export">' + icon('download') + '导出 CSV</button>',
+      '</div>'
+    ].join('');
+  }
+
+  function onBatchClick(event) {
+    var actionButton = event.target.closest('[data-batch-act]');
+    if (actionButton) {
+      var action = actionButton.getAttribute('data-batch-act');
+      if (action === 'copy-all') {
+        if (!state.batch) return;
+        var links = state.batch.items.filter(function (item) { return item.ok; })
+          .map(function (item) { return item.cleaned; });
+        if (!links.length) {
+          toast('没有成功的链接', 'error');
+          return;
+        }
+        copyText(links.join('\n'));
+      } else if (action === 'export') {
+        exportBatch();
+      }
+      return;
+    }
+
+    var copyButton = event.target.closest('[data-batch-copy]');
+    if (copyButton && state.batch) {
+      var copyItem = state.batch.items[parseInt(copyButton.getAttribute('data-batch-copy'), 10)];
+      if (copyItem && copyItem.ok) copyText(copyItem.cleaned);
+      return;
+    }
+
+    var openButton = event.target.closest('[data-batch-open]');
+    if (openButton && state.batch) {
+      var openItem = state.batch.items[parseInt(openButton.getAttribute('data-batch-open'), 10)];
+      if (openItem && openItem.ok) window.open(openItem.cleaned, '_blank', 'noopener');
+    }
+  }
+
+  function exportBatch() {
+    if (!state.batch || !state.batch.items.length) {
+      toast('还没有可导出的结果', 'error');
+      return;
+    }
+    var rows = [['原始链接', '净化后链接', '状态', '移除参数', '节省字符']];
+    state.batch.items.forEach(function (item) {
+      rows.push([
+        item.original || item.input,
+        item.ok ? item.cleaned : '',
+        item.ok ? '成功' : '失败：' + item.message,
+        item.ok ? item.removedCount : '',
+        item.ok ? item.savedChars : ''
+      ]);
+    });
+    downloadText('linkpure-batch.csv', toCSV(rows), 'text/csv;charset=utf-8');
+    toast('CSV 已导出', 'success');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * History
+   * ------------------------------------------------------------------ */
+
+  function recordHistory(result) {
+    if (!state.settings.saveHistory) return;
+
+    var item = {
+      id: uid(),
+      original: result.original,
+      cleaned: result.cleaned,
+      host: result.host,
+      removed: result.removedCount,
+      saved: Math.max(0, result.savedChars),
+      at: Date.now(),
+      pinned: false
+    };
+
+    var existing = state.history.filter(function (entry) {
+      return entry.cleaned !== result.cleaned;
+    });
+    existing.unshift(item);
+
+    var pinned = existing.filter(function (entry) { return entry.pinned; });
+    var rest = existing.filter(function (entry) { return !entry.pinned; });
+    state.history = pinned.concat(rest).slice(0, state.settings.historyLimit);
+    saveHistory();
+    updateHistoryCount();
+    if (state.tab === 'history') renderHistory();
+  }
+
+  function updateHistoryCount() {
+    var badge = $('#historyTabCount');
+    if (!badge) return;
+    badge.textContent = String(state.history.length);
+    badge.setAttribute('data-empty', state.history.length ? 'false' : 'true');
+  }
+
+  function renderHistory() {
+    var listHost = $('#historyList');
+    if (!listHost) return;
+
+    var query = state.historyQuery.trim().toLowerCase();
+    var list = state.history.filter(function (item) {
+      if (!query) return true;
+      return (item.cleaned + ' ' + item.original + ' ' + item.host).toLowerCase().indexOf(query) !== -1;
+    });
+
+    if (!list.length) {
+      listHost.innerHTML = [
+        '<div class="history-empty">',
+        icon('history'),
+        '<p>' + (state.history.length ? '没有匹配的记录' : '还没有历史记录，净化一条链接就会出现在这里。') + '</p>',
+        '</div>'
+      ].join('');
+      return;
+    }
+
+    listHost.innerHTML = list.map(historyItemHTML).join('');
+  }
+
+  function historyItemHTML(item) {
+    var letter = (item.host || '?').replace(/^www\./, '').charAt(0).toUpperCase();
+    var hue = hashHue(item.host || '');
+    return [
+      '<article class="history-item" data-id="' + esc(item.id) + '">',
+      '<div class="hist-avatar" style="--h:' + hue + '">' + esc(letter) + '</div>',
+      '<div class="hist-main">',
+      '<div class="hist-url" title="' + esc(item.original) + '">' + esc(item.cleaned) + '</div>',
+      '<div class="hist-meta">',
+      '<span>' + esc(item.host) + '</span><span>·</span>',
+      '<span>移除 ' + item.removed + '</span><span>·</span>',
+      '<span>节省 ' + item.saved + ' 字符</span><span>·</span>',
+      '<span>' + timeAgo(item.at) + '</span>',
+      item.pinned ? '<span>· 已置顶</span>' : '',
+      '</div>',
+      '</div>',
+      '<div class="hist-actions">',
+      '<button class="icon-btn sm" type="button" data-act="copy" title="复制">' + icon('copy') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="open" title="打开">' + icon('external') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="restore" title="放回输入框">' + icon('refresh') + '</button>',
+      '<button class="icon-btn sm' + (item.pinned ? ' is-pinned' : '') + '" type="button" data-act="pin" title="置顶">' + icon('pin') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="delete" title="删除">' + icon('trash') + '</button>',
+      '</div>',
+      '</article>'
+    ].join('');
+  }
+
+  function onHistoryClick(event) {
+    var trigger = event.target.closest('[data-act]');
+    if (!trigger) return;
+    var article = event.target.closest('[data-id]');
+    if (!article) return;
+
+    var id = article.getAttribute('data-id');
+    var item = state.history.filter(function (entry) { return entry.id === id; })[0];
+    if (!item) return;
+
+    var action = trigger.getAttribute('data-act');
+
+    if (action === 'copy') {
+      copyText(item.cleaned);
+    } else if (action === 'open') {
+      window.open(item.cleaned, '_blank', 'noopener');
+    } else if (action === 'restore') {
+      switchTab('single');
+      $('#urlInput').value = item.original;
+      $('#urlInput').focus();
+      var result = LP.cleanUrl(item.original, getOptions());
+      state.result = result;
+      renderResult(result, true);
+      toast('已放回输入框');
+    } else if (action === 'pin') {
+      item.pinned = !item.pinned;
+      var pinned = state.history.filter(function (entry) { return entry.pinned; });
+      var rest = state.history.filter(function (entry) { return !entry.pinned; });
+      state.history = pinned.concat(rest);
+      saveHistory();
+      renderHistory();
+      toast(item.pinned ? '已置顶' : '已取消置顶');
+    } else if (action === 'delete') {
+      state.history = state.history.filter(function (entry) { return entry.id !== id; });
+      saveHistory();
+      renderHistory();
+      updateHistoryCount();
+      toast('已删除该记录');
+    }
+  }
+
+  function exportHistory() {
+    if (!state.history.length) {
+      toast('还没有历史记录', 'error');
+      return;
+    }
+    var rows = [['净化后链接', '原始链接', '域名', '移除参数数', '时间']];
+    state.history.forEach(function (item) {
+      rows.push([
+        item.cleaned,
+        item.original,
+        item.host,
+        item.removed,
+        new Date(item.at).toLocaleString('zh-CN')
+      ]);
+    });
+    downloadText('linkpure-history.csv', toCSV(rows), 'text/csv;charset=utf-8');
+    toast('历史已导出为 CSV', 'success');
+  }
+
+  function hashHue(text) {
+    var hash = 0;
+    for (var i = 0; i < text.length; i++) {
+      hash = (hash * 31 + text.charCodeAt(i)) % 360;
+    }
+    return hash;
+  }
+
+  function timeAgo(timestamp) {
+    var diff = Date.now() - timestamp;
+    if (diff < 60000) return '刚刚';
+    if (diff < 3600000) return Math.floor(diff / 60000) + ' 分钟前';
+    if (diff < 86400000) return Math.floor(diff / 3600000) + ' 小时前';
+    if (diff < 7 * 86400000) return Math.floor(diff / 86400000) + ' 天前';
+    var date = new Date(timestamp);
+    return (date.getMonth() + 1) + ' 月 ' + date.getDate() + ' 日';
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Settings modal
+   * ------------------------------------------------------------------ */
+
+  function openSettings() {
+    var settings = state.settings;
+    openModal([
+      '<form id="settingsForm">',
+      '<div class="modal-head"><h2>设置</h2>',
+      '<button class="icon-btn" type="button" data-close aria-label="关闭">' + icon('x') + '</button></div>',
+
+      '<div class="form-row"><label class="form-label" for="setTheme">主题</label>',
+      '<select id="setTheme" name="theme">',
+      '<option value="auto"' + (settings.theme === 'auto' ? ' selected' : '') + '>跟随系统</option>',
+      '<option value="light"' + (settings.theme === 'light' ? ' selected' : '') + '>浅色</option>',
+      '<option value="dark"' + (settings.theme === 'dark' ? ' selected' : '') + '>深色</option>',
+      '</select></div>',
+
+      '<div class="form-row"><label class="form-label" for="setMode">默认净化强度</label>',
+      '<select id="setMode" name="mode">',
+      '<option value="standard"' + (settings.mode === 'standard' ? ' selected' : '') + '>标准：只删高置信跟踪参数</option>',
+      '<option value="strict"' + (settings.mode === 'strict' ? ' selected' : '') + '>严格：删除所有非白名单参数</option>',
+      '</select>',
+      '<p class="form-hint">严格模式可能删掉网站需要的功能参数，建议先确认页面能正常打开。</p></div>',
+
+      '<div class="form-checks">',
+      '<label class="check"><input type="checkbox" name="saveHistory"' + (settings.saveHistory ? ' checked' : '') + '><span>保存历史记录（仅本机）</span></label>',
+      '<label class="check"><input type="checkbox" name="keepEmpty"' + (settings.keepEmpty ? ' checked' : '') + '><span>保留空值参数，例如 <code>?a=</code></span></label>',
+      '<label class="check"><input type="checkbox" name="cleanHash"' + (settings.cleanHash ? ' checked' : '') + '><span>同时清理 <code>#</code> 后面的参数</span></label>',
+      '</div>',
+
+      '<div class="form-row"><label class="form-label" for="setRemove">额外移除的参数名</label>',
+      '<textarea id="setRemove" name="extraRemove" placeholder="例如：ref, source, campaign">' + esc(settings.extraRemove) + '</textarea>',
+      '<p class="form-hint">逗号、空格或换行分隔。功能白名单里的参数仍然不会被删除。</p></div>',
+
+      '<div class="form-row"><label class="form-label" for="setKeep">强制保留的参数名</label>',
+      '<textarea id="setKeep" name="extraKeep" placeholder="例如：my_token, session">' + esc(settings.extraKeep) + '</textarea>',
+      '<p class="form-hint">优先级最高，适合网站特有的功能参数。</p></div>',
+
+      '<div class="modal-actions">',
+      '<button class="btn btn-ghost" type="button" data-close>取消</button>',
+      '<button class="btn btn-primary" type="submit">保存设置</button>',
+      '</div>',
+      '</form>'
+    ].join(''));
+
+    $('#settingsForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var form = event.currentTarget;
+      state.settings.theme = form.elements.theme.value;
+      state.settings.mode = form.elements.mode.value;
+      state.settings.saveHistory = form.elements.saveHistory.checked;
+      state.settings.keepEmpty = form.elements.keepEmpty.checked;
+      state.settings.cleanHash = form.elements.cleanHash.checked;
+      state.settings.extraRemove = form.elements.extraRemove.value;
+      state.settings.extraKeep = form.elements.extraKeep.value;
+      saveSettings();
+      applyTheme();
+      setModeUI();
+      closeModal();
+
+      if ($('#urlInput').value.trim()) {
+        var result = LP.cleanUrl($('#urlInput').value, getOptions());
+        if (result.ok) {
+          state.result = result;
+          renderResult(result, true);
+        }
+      }
+      toast('设置已保存', 'success');
+    });
+  }
+
+  function setModeUI() {
+    $$('.seg').forEach(function (button) {
+      var active = button.getAttribute('data-mode') === state.settings.mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    var note = $('#modeNote');
+    if (note) {
+      note.textContent = state.settings.mode === 'strict'
+        ? '删除所有非白名单参数，可能影响功能'
+        : '只删高置信跟踪参数';
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Modal / toast / confirm
+   * ------------------------------------------------------------------ */
+
+  function openModal(html) {
+    var root = $('#modalRoot');
+    lastFocus = document.activeElement;
+    root.innerHTML = '<div class="modal-backdrop" data-backdrop>' +
+      '<div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+    document.body.classList.add('modal-open');
+
+    var backdrop = $('[data-backdrop]', root);
+    backdrop.addEventListener('click', function (event) {
+      if (event.target === backdrop) closeModal();
+    });
+
+    $$('[data-close]', root).forEach(function (button) {
+      button.addEventListener('click', closeModal);
+    });
+
+    var focusable = $('button, input, select, textarea, [href]', root);
+    if (focusable) {
+      window.setTimeout(function () { focusable.focus(); }, 30);
+    }
+  }
+
+  function closeModal() {
+    var root = $('#modalRoot');
+    if (!root || !root.innerHTML) return;
+    root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    if (lastFocus && typeof lastFocus.focus === 'function') {
+      try { lastFocus.focus(); } catch (err) { /* ignore */ }
+    }
+  }
+
+  function confirmDialog(title, message, onConfirm, confirmLabel) {
+    openModal([
+      '<div class="modal-head"><h2>' + esc(title) + '</h2>',
+      '<button class="icon-btn" type="button" data-close aria-label="关闭">' + icon('x') + '</button></div>',
+      '<p class="modal-text">' + esc(message) + '</p>',
+      '<div class="modal-actions">',
+      '<button class="btn btn-ghost" type="button" data-close>取消</button>',
+      '<button class="btn btn-primary" type="button" id="confirmYes">' + esc(confirmLabel || '确认') + '</button>',
+      '</div>'
+    ].join(''));
+
+    $('#confirmYes').addEventListener('click', function () {
+      closeModal();
+      onConfirm();
+    });
+  }
+
+  function toast(message, type) {
+    var element = $('#toast');
+    if (!element) return;
+    element.textContent = message;
+    element.className = 'toast show ' + (type || '');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () {
+      element.className = 'toast';
+    }, 2600);
+  }
+})();
+
+</script>
+</body>
+</html>
