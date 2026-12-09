@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
-  <!-- 净链 LinkPure 单文件版 · 2026-11-02 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
+  <!-- 净链 LinkPure 单文件版 · 2026-12-09 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
@@ -15,23 +15,43 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.input-shell textarea:focus-visible { outline: none; }
+
 :root {
-  --bg: #f4f5ef;
-  --bg-2: #eef1e8;
+  --bg: #eef1e8;
+  --bg-2: #e7ebdf;
   --surface: #ffffff;
   --surface-2: #fafbf7;
   --surface-3: #f1f3ec;
   --ink: #10231d;
   --ink-2: #31443b;
-  --muted: #66766d;
-  --faint: #8e9b92;
-  --line: #e2e7dc;
-  --line-strong: #d2dacd;
-  --accent: #0f8a7a;
-  --accent-2: #12a08c;
-  --accent-ink: #085248;
-  --accent-soft: #e6f5f0;
-  --accent-line: #bfe6dc;
+  --muted: #59685f;
+  --faint: #5d6c63;
+  --line: #d9dfd3;
+  --line-strong: #c7d0c0;
+  --accent: #0b7f70;
+  --accent-2: #0a7568;
+  --accent-ink: #07564c;
+  --accent-soft: #e2f3ed;
+  --accent-line: #b7e2d7;
   --danger: #b42318;
   --danger-soft: #fef3f0;
   --danger-line: #f3c7c2;
@@ -53,20 +73,20 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0b100e;
-  --bg-2: #0e1512;
-  --surface: #121a16;
-  --surface-2: #0f1713;
-  --surface-3: #18221d;
+  --bg: #080d0b;
+  --bg-2: #0b120f;
+  --surface: #111a15;
+  --surface-2: #0e1612;
+  --surface-3: #17211c;
   --ink: #e9f0eb;
   --ink-2: #c3d0c8;
-  --muted: #93a49a;
-  --faint: #71857a;
+  --muted: #a7b9ae;
+  --faint: #93a69a;
   --line: #24312a;
-  --line-strong: #2e3d34;
-  --accent: #3ed6bd;
-  --accent-2: #5ee3cc;
-  --accent-ink: #baf5e8;
+  --line-strong: #32433a;
+  --accent: #45e2c9;
+  --accent-2: #66ead4;
+  --accent-ink: #c6f8ef;
   --accent-soft: #102c26;
   --accent-line: #1f5147;
   --danger: #ff8a7a;
@@ -347,7 +367,7 @@ h1, h2, h3, p { margin: 0; }
   margin: 16px 0 18px;
   font-size: clamp(38px, 4.4vw, 57px);
   line-height: 1.06;
-  letter-spacing: -.038em;
+  letter-spacing: -.03em;
   font-weight: 760;
 }
 
@@ -384,6 +404,8 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .lede code {
+  font-family: var(--mono);
+  font-style: normal;
   font-size: .88em;
   padding: 1px 5px;
   border-radius: 5px;
@@ -754,6 +776,14 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 1px 3px rgba(16, 35, 29, .12);
 }
 
+[data-theme="dark"] .tab.is-active,
+[data-theme="dark"] .seg.is-active {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.seg-note.is-strict { color: var(--warn); }
+
 .seg-note {
   font-size: 10.5px;
   color: var(--faint);
@@ -988,7 +1018,7 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .url-code s {
-  color: var(--faint);
+  color: var(--muted);
   text-decoration-color: var(--danger);
   text-decoration-thickness: 1.5px;
   background: var(--danger-soft);
@@ -2051,7 +2081,8 @@ body.modal-open { overflow: hidden; }
   .input-card { padding: 17px; }
   .card-head { flex-wrap: wrap; }
 
-  .input-shell textarea { padding-bottom: 14px; }
+  .input-shell textarea { padding-bottom: 14px; font-size: 16px; }
+  .batch-input { font-size: 16px; }
   .input-tools {
     position: static;
     justify-content: flex-end;
@@ -2132,14 +2163,14 @@ body.modal-open { overflow: hidden; }
         <span class="brand-text"><strong>净链</strong><span>LinkPure</span></span>
       </a>
 
-      <nav class="tabs" aria-label="功能">
-        <button class="tab is-active" data-tab="single" type="button">
+      <nav class="tabs" role="tablist" aria-label="功能">
+        <button class="tab is-active" data-tab="single" type="button" role="tab" aria-selected="true" aria-controls="panel-single">
           <svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>单条净化
         </button>
-        <button class="tab" data-tab="batch" type="button">
+        <button class="tab" data-tab="batch" type="button" role="tab" aria-selected="false" aria-controls="panel-batch">
           <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量
         </button>
-        <button class="tab" data-tab="history" type="button">
+        <button class="tab" data-tab="history" type="button" role="tab" aria-selected="false" aria-controls="panel-history">
           <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>历史
           <span class="tab-count" id="historyTabCount">0</span>
         </button>
@@ -2209,7 +2240,7 @@ body.modal-open { overflow: hidden; }
             <div class="card-head">
               <div>
                 <label class="field-label" for="urlInput">粘贴链接</label>
-                <p class="field-hint">支持淘宝 / 抖音 / 微信分享文案，会自动提取链接</p>
+                <p class="field-hint">支持淘宝 / 抖音 / 微信分享文案，会自动提取链接；历史里的访问令牌会打码</p>
               </div>
               <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>本地处理</span>
             </div>
@@ -2233,12 +2264,13 @@ body.modal-open { overflow: hidden; }
               </div>
               <div class="footer-actions">
                 <button class="btn btn-ghost" id="sampleBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>示例</button>
-                <button class="btn btn-primary" id="cleanBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>净化链接<kbd>⌘↵</kbd></button>
+                <button class="btn btn-primary" id="cleanBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg>净化链接<kbd id="cleanKbd">Ctrl↵</kbd></button>
               </div>
             </div>
           </div>
 
-          <div id="result" class="result-slot" aria-live="polite"></div>
+          <div id="result" class="result-slot"></div>
+          <div id="resultStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         </section>
 
         <section id="panel-batch" class="panel" role="tabpanel" aria-label="批量净化" hidden>
@@ -2268,7 +2300,7 @@ body.modal-open { overflow: hidden; }
             <div class="card-head history-head">
               <div>
                 <h2 class="field-label">历史记录</h2>
-                <p class="field-hint">只保存在这台设备上，最多 100 条</p>
+                <p class="field-hint">只保存在这台设备上，最多 100 条；访问令牌的值会打码</p>
               </div>
               <div class="history-tools">
                 <div class="search-box">
@@ -2328,7 +2360,7 @@ body.modal-open { overflow: hidden; }
     </div>
 
     <footer class="site-footer">
-      <p><strong>净链 LinkPure</strong> · 规则引擎 v1.0 · 受 <a href="https://github.com/ClearURLs/Addon" target="_blank" rel="noopener">ClearURLs</a> 与 <a href="https://github.com/Smile4ever/Neat-URL" target="_blank" rel="noopener">Neat URL</a> 启发</p>
+      <p><strong>净链 LinkPure</strong> · 规则引擎 <span id="engineVersion">v1.1</span> · 受 <a href="https://github.com/ClearURLs/Addon" target="_blank" rel="noopener">ClearURLs</a> 与 <a href="https://github.com/Smile4ever/Neat-URL" target="_blank" rel="noopener">Neat URL</a> 启发</p>
       <p class="muted">无追踪、无账号、无后端。删参数之前，先问它是不是真的没用。</p>
     </footer>
   </main>
@@ -4646,7 +4678,7 @@ var qrcode = function() {
 (function (root) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
 
   var CATEGORY_LABELS = {
     ad: '广告点击 ID',
@@ -4983,6 +5015,45 @@ var qrcode = function() {
     return hostMatches(host, SHORTENER_HOSTS);
   }
 
+  function normalizeHost(host) {
+    var value = String(host == null ? '' : host).toLowerCase();
+    if (value.charAt(0) === '[') {
+      var close = value.indexOf(']');
+      if (close !== -1) value = value.slice(0, close + 1);
+    } else {
+      value = value.replace(/:\d+$/, '');
+    }
+    return value.replace(/\.+$/, '');
+  }
+
+  function isUrlLike(value) {
+    var text = trimTrailingPunct(String(value == null ? '' : value).trim());
+    if (!text || /[\s<>"']/.test(text)) return false;
+    var candidate = text;
+    if (text.slice(0, 2) !== '//' && !/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) {
+      candidate = 'https://' + text;
+    }
+    try {
+      var parsed = new URL(candidate);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+      return !!parsed.hostname && (parsed.hostname.indexOf('.') !== -1 || parsed.hostname === 'localhost');
+    } catch (err) {
+      return false;
+    }
+  }
+
+  // 统计文本里「看起来是链接」的片段，用于在批量界面显示被忽略的条数。
+  function countUrlLike(text) {
+    var source = String(text == null ? '' : text);
+    var re = /https?:\/\/[^\s<>"'`，。；！？、（）【】「」]+/gi;
+    var count = 0;
+    while (re.exec(source)) count += 1;
+    if (count) return count;
+    return source.split(/[\s\r\n]+/).map(function (item) {
+      return trimTrailingPunct(item.trim());
+    }).filter(isUrlLike).length;
+  }
+
   function isPrivateHost(host) {
     return /^(localhost|127(\.\d{1,3}){3}|10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|0\.0\.0\.0|\[?::1\]?)$/.test(host);
   }
@@ -5012,11 +5083,20 @@ var qrcode = function() {
     return closes > opens;
   }
 
-  function extractFirstUrl(text) {
+  function findFirstUrl(text) {
     var re = /https?:\/\/[^\s<>"'`，。；！？、（）【】「」]+/i;
-    var match = text.match(re);
+    var match = re.exec(text);
     if (!match) return null;
-    return trimTrailingPunct(match[0]);
+    return {
+      url: trimTrailingPunct(match[0]),
+      index: match.index,
+      length: match[0].length
+    };
+  }
+
+  function extractFirstUrl(text) {
+    var hit = findFirstUrl(text);
+    return hit ? hit.url : null;
   }
 
   function extractUrls(text) {
@@ -5033,9 +5113,7 @@ var qrcode = function() {
     // 没有 http(s):// 时，按行/空白尝试识别裸域名
     var tokens = source.split(/[\s\r\n]+/).map(function (item) {
       return trimTrailingPunct(item.trim());
-    }).filter(function (item) {
-      return /^(www\.|[\w-]+(?:\.[\w-]+)+(?::\d+)?(?:[\/?#]|$))/i.test(item);
-    });
+    }).filter(isUrlLike);
     return tokens;
   }
 
@@ -5045,6 +5123,7 @@ var qrcode = function() {
 
   function prepareInput(raw) {
     var notes = [];
+    var partial = false;
     var text = String(raw == null ? '' : raw).trim();
     if (!text) {
       return { ok: false, code: 'EMPTY', message: '请输入一条链接。' };
@@ -5061,10 +5140,16 @@ var qrcode = function() {
       notes.push('已解码 HTML 转义（&amp;）');
     }
 
-    var extracted = extractFirstUrl(text);
+    var extracted = findFirstUrl(text);
     if (extracted) {
-      if (extracted !== text.trim()) notes.push('已从分享文案中提取链接');
-      text = extracted;
+      if (extracted.url !== text.trim()) notes.push('已从分享文案中提取链接');
+      var rest = text.slice(extracted.index + extracted.length);
+      var restTrimmed = rest.replace(/^\s+/, '');
+      if (restTrimmed !== rest && /^[A-Za-z0-9._~%+-]*[?&=][A-Za-z0-9._~%+-]*=/.test(restTrimmed)) {
+        partial = true;
+        notes.push('链接在空格处被截断，已按前半段处理');
+      }
+      text = extracted.url;
     } else if (/\s/.test(text) && !/^[\w.-]+\.[a-z]{2,}(?::\d+)?(?:[\/?#]|$)/i.test(text)) {
       return { ok: false, code: 'NO_URL', message: '没有识别到有效链接，请检查是否包含 http:// 或 https://。' };
     }
@@ -5093,7 +5178,7 @@ var qrcode = function() {
       return scheme.toLowerCase() + ':';
     });
 
-    return { ok: true, url: text, notes: notes };
+    return { ok: true, url: text, notes: notes, partial: partial };
   }
 
   /* ------------------------------------------------------------------ *
@@ -5159,7 +5244,7 @@ var qrcode = function() {
     return { remove: false, category: 'other', label: '普通参数', scope: 'standard' };
   }
 
-  function cleanQuery(rawQuery, host, opts, rule, removed, kept) {
+  function cleanQuery(rawQuery, host, opts, rule, removed, kept, stats) {
     if (!rawQuery) return '';
     var segments = rawQuery.split('&');
     var output = [];
@@ -5167,6 +5252,7 @@ var qrcode = function() {
     for (var i = 0; i < segments.length; i++) {
       var segment = segments[i];
       if (!segment) continue;
+      if (stats) stats.total += 1;
 
       var eq = segment.indexOf('=');
       var hasEquals = eq !== -1;
@@ -5174,7 +5260,10 @@ var qrcode = function() {
       var rawValue = hasEquals ? segment.slice(eq + 1) : '';
       var decodedName = safeDecode(rawName).trim();
 
-      if (!decodedName) continue;
+      if (!decodedName) {
+        if (stats) stats.invalid += 1;
+        continue;
+      }
       var name = decodedName.toLowerCase();
       var verdict = classify(name, host, opts, rule);
 
@@ -5190,7 +5279,10 @@ var qrcode = function() {
         continue;
       }
 
-      if (hasEquals && rawValue === '' && !opts.keepEmpty) continue;
+      if (hasEquals && rawValue === '' && !opts.keepEmpty) {
+        if (stats) stats.empty += 1;
+        continue;
+      }
 
       output.push(segment);
       kept.push({
@@ -5216,14 +5308,16 @@ var qrcode = function() {
       warnings.push({ type: 'danger', text: '链接包含账号或密码信息，公开分享前请删除。' });
     }
 
-    var sensitive = ['pass_ticket', 'access_token', 'token', 'secret', 'sig',
-      'signature', 'key', 'exportkey'];
-    var keptNames = new Set(kept.map(function (item) { return item.name.toLowerCase(); }));
-    var hits = sensitive.filter(function (name) { return keptNames.has(name); });
+    var sensitivePattern = /token|secret|signature|ticket|exportkey|(^|[_-])(sig|key|session|auth|passwd|password)($|[_-])/i;
+    var hits = [];
+    kept.forEach(function (item) {
+      var name = item.name.toLowerCase();
+      if (sensitivePattern.test(name) && hits.indexOf(name) === -1) hits.push(name);
+    });
     if (hits.length) {
       warnings.push({
         type: 'warn',
-        text: '链接包含敏感参数 ' + hits.join('、') + '，请确认分享对象是否可信。'
+        text: '链接包含访问令牌 ' + hits.join('、') + '，分享前请确认对方可信；部分平台需要它才能打开。'
       });
     }
 
@@ -5294,13 +5388,24 @@ var qrcode = function() {
       };
     }
 
-    var host = url.hostname.toLowerCase();
+    var host = normalizeHost(url.hostname);
     var rule = findRule(host);
     var removed = [];
     var kept = [];
+    var stats = { total: 0, empty: 0, invalid: 0 };
 
     var query = url.search.indexOf('?') === 0 ? url.search.slice(1) : url.search;
-    var cleanedQuery = cleanQuery(query, host, opts, rule, removed, kept);
+    var shortLinkQuery = isShortener(host) && !!query;
+    var queryOpts = opts;
+    if (shortLinkQuery && opts.mode !== 'strict') {
+      // 短链把目标藏在路径里，查询串基本都是分享追踪；只保留白名单/令牌参数。
+      queryOpts = {
+        mode: 'strict', keepEmpty: opts.keepEmpty, cleanHash: opts.cleanHash,
+        dedupe: opts.dedupe, maxItems: opts.maxItems,
+        extraRemove: opts.extraRemove, extraKeep: opts.extraKeep
+      };
+    }
+    var cleanedQuery = cleanQuery(query, host, queryOpts, rule, removed, kept, stats);
 
     var hash = url.hash;
     if (opts.cleanHash && hash.length > 1) {
@@ -5317,6 +5422,7 @@ var qrcode = function() {
       auth = url.username + (url.password ? ':' + url.password : '') + '@';
     }
     var base = url.protocol + '//' + auth + url.host + url.pathname;
+    var shortLinkChanged = shortLinkQuery && removed.length > 0;
     var cleaned = base + (cleanedQuery ? '?' + cleanedQuery : '') + hash;
 
     var savedChars = prepared.url.length - cleaned.length;
@@ -5325,6 +5431,12 @@ var qrcode = function() {
       : 0;
 
     var warnings = buildWarnings(url, prepared.url, removed, kept);
+    if (shortLinkChanged) {
+      warnings.push({
+        type: 'info',
+        text: '这是短链：已按严格模式清理查询参数，避免把分享追踪一起带过去；如果链接依赖参数，请先打开确认。'
+      });
+    }
 
     return {
       ok: true,
@@ -5332,8 +5444,8 @@ var qrcode = function() {
       input: String(raw == null ? '' : raw),
       original: prepared.url,
       cleaned: cleaned,
-      host: url.host,
-      hostname: url.hostname,
+      host: host,
+      hostname: host,
       protocol: url.protocol,
       path: url.pathname,
       hash: hash,
@@ -5345,9 +5457,14 @@ var qrcode = function() {
       savedPercent: savedPercent,
       warnings: warnings,
       notes: prepared.notes,
+      partial: !!prepared.partial,
+      shortLink: !!shortLinkQuery,
+      inputParamCount: stats.total,
+      emptyParamsRemoved: stats.empty,
+      invalidParamsRemoved: stats.invalid,
       ruleId: rule ? rule.id : null,
       ruleName: rule ? rule.name : '通用规则',
-      isClean: removed.length === 0,
+      isClean: removed.length === 0 && stats.empty === 0 && stats.invalid === 0 && !shortLinkChanged,
       mode: opts.mode
     };
   }
@@ -5413,6 +5530,9 @@ var qrcode = function() {
     cleanUrl: cleanUrl,
     cleanBatch: cleanBatch,
     extractUrls: extractUrls,
+    countUrlLike: countUrlLike,
+    isUrlLike: isUrlLike,
+    normalizeHost: normalizeHost,
     prepareInput: prepareInput,
     findRule: findRule,
     isShortener: isShortener
@@ -5545,6 +5665,16 @@ var qrcode = function() {
     applyTheme();
     setModeUI();
     bind();
+
+    var versionNode = $('#engineVersion');
+    if (versionNode) versionNode.textContent = LP.VERSION;
+
+    var cleanKbd = $('#cleanKbd');
+    if (cleanKbd) {
+      cleanKbd.innerHTML = /Mac|iPhone|iPad/i.test(navigator.platform || '')
+        ? '<kbd>⌘</kbd><kbd>↵</kbd>'
+        : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
+    }
     renderEmpty();
     renderHistory();
     updateStats();
@@ -5673,12 +5803,6 @@ var qrcode = function() {
 
     var input = $('#urlInput');
     input.addEventListener('input', onInput);
-    input.addEventListener('keydown', function (event) {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-        event.preventDefault();
-        manualClean();
-      }
-    });
 
     $('#cleanBtn').addEventListener('click', manualClean);
     $('#pasteBtn').addEventListener('click', pasteFromClipboard);
@@ -5712,6 +5836,8 @@ var qrcode = function() {
     });
 
     $('#result').addEventListener('click', onResultClick);
+    var modalRoot = $('#modalRoot');
+    if (modalRoot) modalRoot.addEventListener('keydown', trapModalFocus);
 
     $('#batchInput').addEventListener('input', updateBatchCount);
     $('#batchRun').addEventListener('click', runBatch);
@@ -5791,6 +5917,10 @@ var qrcode = function() {
       if (result.ok) {
         state.result = result;
         renderResult(result, true);
+      } else {
+        // 输入到一半也要给出反馈，不能停在旧结果上。
+        state.result = null;
+        renderResult(result, true);
       }
     }, 220);
   }
@@ -5860,7 +5990,13 @@ var qrcode = function() {
    * Result rendering
    * ------------------------------------------------------------------ */
 
+  function setStatus(text) {
+    var status = $('#resultStatus');
+    if (status) status.textContent = text || '';
+  }
+
   function renderEmpty() {
+    setStatus('');
     $('#result').innerHTML = [
       '<div class="empty-card">',
       '<div class="empty-art">' + icon('link') + '</div>',
@@ -5877,16 +6013,22 @@ var qrcode = function() {
     ].join('');
   }
 
-  function renderResult(result, live) {
+  function renderResult(result) {
     if (!result) {
       renderEmpty();
       return;
     }
     if (!result.ok) {
       $('#result').innerHTML = errorHTML(result);
+      setStatus('无法净化：' + result.message);
       return;
     }
     $('#result').innerHTML = resultHTML(result);
+    setStatus(result.isClean
+      ? '链接没有发现跟踪参数'
+      : (result.shortLink
+        ? '短链已清理，保留 ' + result.keptCount + ' 个参数'
+        : '已移除 ' + result.removedCount + ' 个参数'));
   }
 
   function errorHTML(result) {
@@ -5921,10 +6063,14 @@ var qrcode = function() {
       scoreLabel = '长度不变';
     }
 
-    var headline = result.isClean ? '没有发现跟踪参数' : '已净化完成';
+    var headline = result.isClean
+      ? '没有发现跟踪参数'
+      : (result.shortLink && result.removedCount ? '短链已清理' : '已净化完成');
     var sub = result.isClean
       ? '这条链接本来就很干净，可以直接分享。'
-      : '移除了 ' + result.removedCount + ' 个参数，保留 ' + result.keptCount + ' 个功能 / 普通参数。';
+      : (result.shortLink
+        ? '短链已按严格模式清理查询参数，保留 ' + result.keptCount + ' 个白名单 / 令牌参数。'
+        : '移除了 ' + result.removedCount + ' 个参数，保留 ' + result.keptCount + ' 个功能 / 普通参数。');
     var notes = result.notes && result.notes.length ? result.notes.join(' · ') : '';
 
     var statusIcon = result.isClean ? 'check' : 'sparkles';
@@ -6194,8 +6340,12 @@ var qrcode = function() {
    * ------------------------------------------------------------------ */
 
   function updateBatchCount() {
-    var urls = LP.extractUrls($('#batchInput').value);
-    $('#batchCount').textContent = '识别到 ' + urls.length + ' 条';
+    var text = $('#batchInput').value;
+    var urls = LP.extractUrls(text);
+    var raw = LP.countUrlLike(text);
+    var ignored = Math.max(0, raw - urls.length);
+    $('#batchCount').textContent = '识别到 ' + urls.length + ' 条' +
+      (ignored ? ' · 忽略 ' + ignored + ' 条' : '');
   }
 
   function runBatch() {
@@ -6209,6 +6359,10 @@ var qrcode = function() {
     var options = getOptions();
     options.dedupe = $('#dedupe').checked;
     var result = LP.cleanBatch(text, options);
+    result.ignored = text.split(/\r?\n/).filter(function (line) {
+      var t = line.trim();
+      return t && !/https?:\/\//i.test(t) && !LP.isUrlLike(t);
+    }).length;
     state.batch = result;
     renderBatch(result);
 
@@ -6277,6 +6431,7 @@ var qrcode = function() {
       '<span class="stat-pill"><strong>' + result.removedTotal + '</strong>参数移除</span>',
       '<span class="stat-pill"><strong>' + result.savedTotal + '</strong>字符节省</span>',
       result.duplicates ? '<span class="stat-pill"><strong>' + result.duplicates + '</strong>重复跳过</span>' : '',
+      result.ignored ? '<span class="stat-pill"><strong>' + result.ignored + '</strong>无法识别已忽略</span>' : '',
       result.truncated ? '<span class="stat-pill"><strong>!</strong>超出上限，只处理前 300 条</span>' : '',
       '</div>'
     ].join('');
@@ -6350,13 +6505,39 @@ var qrcode = function() {
    * History
    * ------------------------------------------------------------------ */
 
+  function maskSensitiveUrl(value) {
+    var text = String(value == null ? '' : value);
+    var question = text.indexOf('?');
+    if (question === -1) return text;
+
+    var hashIndex = text.indexOf('#', question);
+    var hash = hashIndex === -1 ? '' : text.slice(hashIndex);
+    var end = hashIndex === -1 ? text.length : hashIndex;
+    var base = text.slice(0, question);
+    var query = text.slice(question + 1, end);
+    var sensitive = /token|secret|signature|ticket|exportkey|(^|[_-])(sig|key|session|auth|passwd|password)($|[_-])/i;
+
+    var masked = query.split('&').map(function (segment) {
+      var equals = segment.indexOf('=');
+      if (equals === -1) return segment;
+      var name = segment.slice(0, equals);
+      try { name = decodeURIComponent(name); } catch (err) { /* 保持原样 */ }
+      return sensitive.test(name) ? segment.slice(0, equals + 1) + '***' : segment;
+    });
+
+    return base + '?' + masked.join('&') + hash;
+  }
+
   function recordHistory(result) {
     if (!state.settings.saveHistory) return;
 
+    var storedOriginal = maskSensitiveUrl(result.original);
+    var storedCleaned = maskSensitiveUrl(result.cleaned);
     var item = {
       id: uid(),
-      original: result.original,
-      cleaned: result.cleaned,
+      original: storedOriginal,
+      redacted: storedOriginal !== result.original || storedCleaned !== result.cleaned,
+      cleaned: storedCleaned,
       host: result.host,
       removed: result.removedCount,
       saved: Math.max(0, result.savedChars),
@@ -6420,6 +6601,7 @@ var qrcode = function() {
       '<span>移除 ' + item.removed + '</span><span>·</span>',
       '<span>节省 ' + item.saved + ' 字符</span><span>·</span>',
       '<span>' + timeAgo(item.at) + '</span>',
+      item.redacted ? '<span>· 令牌已打码</span>' : '',
       item.pinned ? '<span>· 已置顶</span>' : '',
       '</div>',
       '</div>',
@@ -6447,8 +6629,16 @@ var qrcode = function() {
     var action = trigger.getAttribute('data-act');
 
     if (action === 'copy') {
+      if (item.redacted) {
+        toast('该记录的令牌已打码，请用原始链接重新净化', 'error');
+        return;
+      }
       copyText(item.cleaned);
     } else if (action === 'open') {
+      if (item.redacted) {
+        toast('该记录的令牌已打码，无法直接打开', 'error');
+        return;
+      }
       window.open(item.cleaned, '_blank', 'noopener');
     } else if (action === 'restore') {
       switchTab('single');
@@ -6457,7 +6647,7 @@ var qrcode = function() {
       var result = LP.cleanUrl(item.original, getOptions());
       state.result = result;
       renderResult(result, true);
-      toast('已放回输入框');
+      toast(item.redacted ? '历史中的令牌已打码，请重新粘贴原始链接' : '已放回输入框');
     } else if (action === 'pin') {
       item.pinned = !item.pinned;
       var pinned = state.history.filter(function (entry) { return entry.pinned; });
@@ -6480,7 +6670,7 @@ var qrcode = function() {
       toast('还没有历史记录', 'error');
       return;
     }
-    var rows = [['净化后链接', '原始链接', '域名', '移除参数数', '时间']];
+    var rows = [['净化后链接', '原始链接（令牌已打码）', '域名', '移除参数数', '时间']];
     state.history.forEach(function (item) {
       rows.push([
         item.cleaned,
@@ -6595,6 +6785,7 @@ var qrcode = function() {
       note.textContent = state.settings.mode === 'strict'
         ? '删除所有非白名单参数，可能影响功能'
         : '只删高置信跟踪参数';
+      note.classList.toggle('is-strict', state.settings.mode === 'strict');
     }
   }
 
@@ -6621,6 +6812,24 @@ var qrcode = function() {
     var focusable = $('button, input, select, textarea, [href]', root);
     if (focusable) {
       window.setTimeout(function () { focusable.focus(); }, 30);
+    }
+  }
+
+  function trapModalFocus(event) {
+    if (event.key !== 'Tab') return;
+    var root = $('#modalRoot');
+    if (!root || !root.firstChild) return;
+    var focusables = $$('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])', root)
+      .filter(function (element) { return element.getClientRects().length > 0; });
+    if (!focusables.length) return;
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   }
 
