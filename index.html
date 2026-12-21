@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
-  <!-- 净链 LinkPure 单文件版 · 2026-12-09 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
+  <!-- 净链 LinkPure 单文件版 · 2026-12-21 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
@@ -44,7 +44,7 @@
   --ink: #10231d;
   --ink-2: #31443b;
   --muted: #59685f;
-  --faint: #5d6c63;
+  --faint: #55645b;
   --line: #d9dfd3;
   --line-strong: #c7d0c0;
   --accent: #0b7f70;
@@ -116,7 +116,6 @@ body {
   color: var(--ink);
   font: 14px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   position: relative;
   overflow-x: hidden;
 }
@@ -239,10 +238,10 @@ h1, h2, h3, p { margin: 0; }
 }
 
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-.brand-text strong { font-size: 16px; letter-spacing: .02em; }
+.brand-text strong { font-size: 16px; letter-spacing: 0; }
 .brand-text span {
-  font-size: 9px;
-  letter-spacing: .18em;
+  font-size: 11px;
+  letter-spacing: 2px;
   color: var(--faint);
   text-transform: uppercase;
   margin-top: 3px;
@@ -266,7 +265,7 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   padding: 7px 14px;
   border-radius: 999px;
@@ -292,7 +291,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--accent-soft);
   color: var(--accent-ink);
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 16px;
   text-align: center;
 }
@@ -348,9 +347,9 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   gap: 9px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: .18em;
+  letter-spacing: 2px;
   color: var(--accent-ink);
 }
 
@@ -367,7 +366,7 @@ h1, h2, h3, p { margin: 0; }
   margin: 16px 0 18px;
   font-size: clamp(38px, 4.4vw, 57px);
   line-height: 1.06;
-  letter-spacing: -.03em;
+  letter-spacing: -2px;
   font-weight: 760;
 }
 
@@ -421,7 +420,7 @@ h1, h2, h3, p { margin: 0; }
   margin: 22px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -451,11 +450,12 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 18px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  transform: rotate(-1.1deg);
-  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+  transform: translateZ(0);
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), box-shadow .45s;
 }
 
-.hero-demo:hover .demo-window { transform: rotate(0deg); }
+/* 文字不放在旋转层上：旋转会让子像素抗锯齿失效，边缘发毛 */
+.hero-demo:hover .demo-window { transform: translateY(-3px); }
 
 .demo-bar {
   display: flex;
@@ -480,7 +480,7 @@ h1, h2, h3, p { margin: 0; }
 .demo-bar em {
   margin-left: 8px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 11px;
   font-style: normal;
   color: var(--faint);
   overflow: hidden;
@@ -491,9 +491,9 @@ h1, h2, h3, p { margin: 0; }
 .demo-body { padding: 17px 18px 15px; }
 
 .demo-label {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--faint);
   margin-bottom: 6px;
@@ -505,7 +505,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 9px;
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.75;
   color: var(--ink-2);
   word-break: break-all;
@@ -533,9 +533,9 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   gap: 8px;
   margin: 10px 0;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: 1px;
   color: var(--accent);
   text-transform: uppercase;
 }
@@ -557,7 +557,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 11px 18px;
   border-top: 1px solid var(--line);
   background: var(--surface-2);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
   flex-wrap: wrap;
 }
@@ -568,7 +568,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--accent);
   color: #fff;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -585,9 +585,8 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--accent-line);
   box-shadow: var(--shadow);
   color: var(--accent-ink);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  transform: rotate(2deg);
 }
 
 .demo-float .icon { width: 14px; height: 14px; color: var(--accent); }
@@ -643,12 +642,12 @@ h1, h2, h3, p { margin: 0; }
   display: block;
   font-size: 15px;
   font-weight: 680;
-  letter-spacing: -.012em;
+  letter-spacing: 0;
 }
 
 .field-hint {
   margin-top: 3px;
-  font-size: 11.8px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -663,7 +662,7 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -726,7 +725,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 7px;
   background: transparent;
   color: var(--faint);
-  font-size: 11px;
+  font-size: 12px;
   transition: background .15s, color .15s;
 }
 
@@ -785,7 +784,7 @@ h1, h2, h3, p { margin: 0; }
 .seg-note.is-strict { color: var(--warn); }
 
 .seg-note {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--faint);
 }
 
@@ -808,7 +807,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 11px;
   background: var(--surface);
   color: var(--ink);
-  font-size: 12.8px;
+  font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
   transition: background .16s, border-color .16s, color .16s, transform .12s, box-shadow .16s;
@@ -855,9 +854,9 @@ h1, h2, h3, p { margin: 0; }
   padding: 1px 4px;
   border-radius: 4px;
   background: rgba(255, 255, 255, .18);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: .02em;
+  letter-spacing: 0;
 }
 
 .text-btn {
@@ -865,7 +864,7 @@ h1, h2, h3, p { margin: 0; }
   background: none;
   padding: 0;
   color: var(--faint);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
@@ -922,7 +921,7 @@ h1, h2, h3, p { margin: 0; }
   flex-wrap: wrap;
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -.015em;
+  letter-spacing: 0;
 }
 
 .rule-chip {
@@ -931,13 +930,13 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-ink);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 650;
 }
 
 .result-sub {
   margin-top: 2px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -952,15 +951,15 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--mono);
   font-size: 27px;
   line-height: 1;
-  letter-spacing: -.05em;
+  letter-spacing: 0;
   color: var(--accent-ink);
 }
 
 .result-score span {
   display: block;
   margin-top: 4px;
-  font-size: 9.5px;
-  letter-spacing: .04em;
+  font-size: 11px;
+  letter-spacing: 0;
   color: var(--faint);
 }
 
@@ -999,9 +998,9 @@ h1, h2, h3, p { margin: 0; }
 .url-label {
   flex: 0 0 40px;
   padding-top: 2px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: 1px;
   color: var(--faint);
   text-transform: uppercase;
 }
@@ -1010,7 +1009,7 @@ h1, h2, h3, p { margin: 0; }
   flex: 1;
   min-width: 0;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--ink-2);
   word-break: normal;
@@ -1088,7 +1087,7 @@ h1, h2, h3, p { margin: 0; }
 
 .param-count {
   margin-left: auto;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--faint);
 }
@@ -1099,9 +1098,9 @@ h1, h2, h3, p { margin: 0; }
 
 .param-group-title {
   margin-bottom: 4px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: 1px;
   color: var(--faint);
   text-transform: uppercase;
 }
@@ -1109,7 +1108,7 @@ h1, h2, h3, p { margin: 0; }
 .param-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .param-table td {
@@ -1123,7 +1122,7 @@ h1, h2, h3, p { margin: 0; }
 .param-table .p-name {
   width: 34%;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-2);
   word-break: break-all;
 }
@@ -1132,7 +1131,7 @@ h1, h2, h3, p { margin: 0; }
   max-width: 220px;
   color: var(--faint);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
   word-break: break-all;
 }
 
@@ -1144,7 +1143,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface-2);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -1173,7 +1172,7 @@ h1, h2, h3, p { margin: 0; }
   align-items: center;
   gap: 5px;
   margin-top: 10px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--faint);
 }
 
@@ -1183,7 +1182,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--surface-3);
   border: 1px solid var(--line);
   color: var(--ink-2);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* Notices */
@@ -1202,7 +1201,7 @@ h1, h2, h3, p { margin: 0; }
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  font-size: 11.3px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1238,8 +1237,8 @@ h1, h2, h3, p { margin: 0; }
 .empty-art .icon { width: 25px; height: 25px; }
 
 .empty-card h2 {
-  font-size: 16.5px;
-  letter-spacing: -.015em;
+  font-size: 17px;
+  letter-spacing: 0;
 }
 
 .empty-card p {
@@ -1263,7 +1262,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: 999px;
   background: var(--surface);
   color: var(--ink-2);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 550;
   transition: border-color .16s, color .16s, background .16s;
 }
@@ -1300,7 +1299,7 @@ h1, h2, h3, p { margin: 0; }
 .error-card ul {
   margin: 9px 0 0;
   padding-left: 16px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.7;
 }
@@ -1319,7 +1318,7 @@ h1, h2, h3, p { margin: 0; }
   border-radius: var(--r-md);
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
   resize: vertical;
   outline: none;
@@ -1346,7 +1345,7 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   cursor: pointer;
   user-select: none;
@@ -1366,7 +1365,7 @@ h1, h2, h3, p { margin: 0; }
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 11px;
 }
 
 .batch-summary {
@@ -1384,7 +1383,7 @@ h1, h2, h3, p { margin: 0; }
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--surface);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -1422,9 +1421,9 @@ h1, h2, h3, p { margin: 0; }
   padding: 9px 12px;
   background: var(--surface-2);
   border-bottom: 1px solid var(--line);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: .09em;
+  letter-spacing: 1px;
   color: var(--faint);
   text-align: left;
   text-transform: uppercase;
@@ -1434,7 +1433,7 @@ h1, h2, h3, p { margin: 0; }
 .batch-table td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 12px;
   vertical-align: middle;
 }
 
@@ -1443,7 +1442,7 @@ h1, h2, h3, p { margin: 0; }
 
 .batch-table .num {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--faint);
   width: 34px;
 }
@@ -1457,14 +1456,14 @@ h1, h2, h3, p { margin: 0; }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10.8px;
+  font-size: 11px;
   color: var(--ink-2);
 }
 
 .batch-table .row-url.clean code { color: var(--accent-ink); font-weight: 600; }
 
 .batch-table .row-meta {
-  font-size: 9.8px;
+  font-size: 11px;
   color: var(--faint);
   margin-top: 2px;
 }
@@ -1473,7 +1472,7 @@ h1, h2, h3, p { margin: 0; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
 }
@@ -1539,7 +1538,7 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink);
 }
 
@@ -1578,7 +1577,7 @@ h1, h2, h3, p { margin: 0; }
 
 .hist-url {
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1590,7 +1589,7 @@ h1, h2, h3, p { margin: 0; }
   text-decoration: line-through;
   text-decoration-color: var(--line-strong);
   margin-right: 7px;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .hist-meta {
@@ -1598,7 +1597,7 @@ h1, h2, h3, p { margin: 0; }
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 3px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--faint);
 }
 
@@ -1619,7 +1618,7 @@ h1, h2, h3, p { margin: 0; }
 .history-empty {
   padding: 42px 20px;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1634,15 +1633,115 @@ h1, h2, h3, p { margin: 0; }
    Aside
    ========================================================================== */
 
+/* ==========================================================================
+   CAD 转换
+   ========================================================================== */
+
+.cad-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 15px;
+  padding: 18px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  cursor: pointer;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+
+.cad-drop > .icon { width: 28px; height: 28px; color: var(--accent); stroke-width: 1.6; }
+
+.cad-drop strong { display: block; font-size: 13px; font-weight: 600; }
+
+.cad-drop span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cad-drop:hover,
+.cad-drop:focus-visible,
+.cad-drop.is-drag {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.cad-drop input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#cadTextInput { min-height: 70px; margin-top: 12px; }
+
+.cad-result { margin-top: 14px; }
+.cad-result:empty { display: none; }
+
+.cad-table .cad-name code {
+  display: inline-block;
+  max-width: 360px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.cad-matrix { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+.cad-matrix th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--faint);
+  text-transform: uppercase;
+}
+
+.cad-matrix td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.cad-matrix tr:last-child td { border-bottom: 0; }
+.cad-matrix code { font-size: 12px; color: var(--ink-2); }
+.cad-matrix code + code { margin-left: 6px; }
+
+.cad-note { margin-top: 14px; }
+
+.cad-note p {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.cad-note p + p { margin-top: 6px; }
+.cad-note code { font-size: 12px; }
+
+.cad-cmds ul { margin: 6px 0 0; padding-left: 16px; }
+.cad-cmds code { font-size: 12px; color: var(--ink); }
+
 .stat-card { padding: 17px; }
 
 .stat-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
-  letter-spacing: .04em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -1666,20 +1765,20 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--mono);
   font-size: 19px;
   line-height: 1.1;
-  letter-spacing: -.04em;
+  letter-spacing: -1px;
   color: var(--ink);
 }
 
 .stat-grid span {
   display: block;
   margin-top: 3px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--faint);
 }
 
 .stat-note {
   margin-top: 9px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--faint);
 }
 
@@ -1701,11 +1800,11 @@ h1, h2, h3, p { margin: 0; }
   color: var(--accent);
 }
 
-.privacy-card h3 { font-size: 13.5px; letter-spacing: -.01em; }
+.privacy-card h3 { font-size: 14px; letter-spacing: 0; }
 
 .privacy-card p {
   margin-top: 5px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -1723,7 +1822,7 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-2);
 }
 
@@ -1740,8 +1839,8 @@ h1, h2, h3, p { margin: 0; }
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
-  letter-spacing: -.01em;
+  font-size: 13px;
+  letter-spacing: 0;
 }
 
 .tips-card h3 .icon, .shortcuts-card h3 .icon {
@@ -1752,7 +1851,7 @@ h1, h2, h3, p { margin: 0; }
 
 .tips-card p {
   margin-top: 7px;
-  font-size: 10.8px;
+  font-size: 11px;
   line-height: 1.65;
   color: var(--muted);
 }
@@ -1780,7 +1879,7 @@ h1, h2, h3, p { margin: 0; }
   gap: 8px;
 }
 
-.shortcuts-card dt { font-size: 10.5px; color: var(--muted); }
+.shortcuts-card dt { font-size: 11px; color: var(--muted); }
 
 .shortcuts-card dd {
   margin: 0;
@@ -1797,7 +1896,7 @@ kbd {
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--ink-2);
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.5;
   text-align: center;
 }
@@ -1814,7 +1913,7 @@ kbd {
   flex-wrap: wrap;
   padding: 24px 0 38px;
   border-top: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -1861,7 +1960,7 @@ body.modal-open { overflow: hidden; }
   margin-bottom: 14px;
 }
 
-.modal-head h2 { font-size: 17px; letter-spacing: -.02em; }
+.modal-head h2 { font-size: 17px; letter-spacing: 0; }
 
 .modal-actions {
   display: flex;
@@ -1871,7 +1970,7 @@ body.modal-open { overflow: hidden; }
 }
 
 .modal p.modal-text {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--muted);
 }
@@ -1881,7 +1980,7 @@ body.modal-open { overflow: hidden; }
 .form-label {
   display: block;
   margin-bottom: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 650;
   color: var(--muted);
 }
@@ -1902,7 +2001,7 @@ body.modal-open { overflow: hidden; }
   min-height: 62px;
   resize: vertical;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .form-row select:focus,
@@ -1914,7 +2013,7 @@ body.modal-open { overflow: hidden; }
 
 .form-hint {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--faint);
 }
 
@@ -1954,7 +2053,7 @@ body.modal-open { overflow: hidden; }
   border-radius: 8px;
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
   color: var(--muted);
   word-break: break-all;
@@ -2070,7 +2169,7 @@ body.modal-open { overflow: hidden; }
     width: 100%;
     margin: 0;
   }
-  .tab { flex: 1; padding: 7px 6px; font-size: 11.5px; }
+  .tab { flex: 1; padding: 7px 6px; font-size: 12px; }
   .header-actions { margin-left: auto; }
 
   .hero { padding: 34px 0 28px; }
@@ -2154,6 +2253,7 @@ body.modal-open { overflow: hidden; }
     <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M10 14h.01M14 14h.01M18 14h.01"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 20 10-10a2.8 2.8 0 0 0-4-4L3 16"/><path d="M8 21h13"/><path d="m6 12 6 6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5"/><path d="M12 12v10"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -2173,6 +2273,9 @@ body.modal-open { overflow: hidden; }
         <button class="tab" data-tab="history" type="button" role="tab" aria-selected="false" aria-controls="panel-history">
           <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>历史
           <span class="tab-count" id="historyTabCount">0</span>
+        </button>
+        <button class="tab" data-tab="cad" type="button" role="tab" aria-selected="false" aria-controls="panel-cad">
+          <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>CAD 转换
         </button>
       </nav>
 
@@ -2198,6 +2301,7 @@ body.modal-open { overflow: hidden; }
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>链接不上传，无请求</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按域名判断，少误删</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案 / 批量 / 二维码</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>STEP / DWG / PDF / SW 零件互转</li>
         </ul>
       </div>
 
@@ -2311,7 +2415,55 @@ body.modal-open { overflow: hidden; }
                 <button class="btn btn-danger-ghost btn-sm" id="historyClear" type="button">清空</button>
               </div>
             </div>
-            <div id="historyList" class="history-list"></div>
+          <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+
+        <section id="panel-cad" class="panel" role="tabpanel" aria-label="CAD 格式转换" hidden>
+          <div class="card input-card">
+            <div class="card-head">
+              <div>
+                <h2 class="field-label">CAD 格式转换</h2>
+                <p class="field-hint">把 SolidWorks 工程图 / 零件 / STEP 文件转成 PDF、DWG、STEP 或 SolidWorks 零件。拖入文件只读取文件名判断能转什么，不会上传。</p>
+              </div>
+              <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>本地处理</span>
+            </div>
+
+            <div class="cad-drop" id="cadDrop" tabindex="0" role="button" aria-label="拖入或选择 CAD 文件">
+              <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
+              <div>
+                <strong>拖入 .slddrw / .sldprt / .step / .stp 文件</strong>
+                <span>或点击选择文件；也可以直接把整个文件夹的文件名粘到下面的输入框</span>
+              </div>
+              <input id="cadFileInput" type="file" multiple accept=".slddrw,.sldprt,.step,.stp">
+            </div>
+            <textarea id="cadTextInput" class="batch-input" spellcheck="false" rows="3"
+              placeholder="也可以每行一个文件名，例如：&#10;D:\图纸\壳体.slddrw&#10;D:\零件\轴.step"></textarea>
+            <div id="cadResult" class="cad-result"></div>
+          </div>
+
+          <div class="card input-card">
+            <div class="card-head">
+              <div>
+                <h3 class="field-label">转换矩阵</h3>
+                <p class="field-hint">转换由本机 SolidWorks 完成（2014 及以上）；所有输出写到源目录之外，源文件前后做 SHA-256 校验。</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="cad-matrix">
+                <thead><tr><th>输出格式</th><th>可接受的源文件</th><th>默认输出目录</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge" data-cat="session">PDF</span></td><td><code>.slddrw</code> <code>.sldprt</code> <code>.step</code> <code>.stp</code></td><td><code>&lt;源目录&gt;_PDF</code></td></tr>
+                  <tr><td><span class="badge" data-cat="ecommerce">DWG</span></td><td><code>.slddrw</code></td><td><code>&lt;源目录&gt;_DWG</code></td></tr>
+                  <tr><td><span class="badge" data-cat="ad">STEP</span></td><td><code>.sldprt</code></td><td><code>&lt;源目录&gt;_STEP</code></td></tr>
+                  <tr><td><span class="badge">SW 零件</span></td><td><code>.step</code> <code>.stp</code></td><td><code>&lt;源目录&gt;_SLDPRT</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cad-note">
+              <p><b>怎么用：</b>下载 <a href="SolidWorksPdfSafe/dist/SolidWorksPdfSafe-2.0.0.zip" download>SolidWorksPdfSafe 2.0</a>，解压后双击 <code>SolidWorksPdfSafe.exe</code> 选格式和目录；或用命令行 <code>sw2pdf.exe --source "D:\图纸" --format dwg</code>。</p>
+              <p class="muted">DWG 只能由工程图导出；装配体（.sldasm）暂不支持，请先另存为零件。</p>
+            </div>
           </div>
         </section>
       </div>
@@ -5681,7 +5833,7 @@ var qrcode = function() {
     updateHistoryCount();
 
     var hash = (location.hash || '').replace('#', '');
-    if (hash === 'batch' || hash === 'history' || hash === 'single') {
+    if (hash === 'batch' || hash === 'history' || hash === 'single' || hash === 'cad') {
       switchTab(hash, true);
     }
 
@@ -5763,7 +5915,7 @@ var qrcode = function() {
   }
 
   function switchTab(tab, silent) {
-    if (['single', 'batch', 'history'].indexOf(tab) === -1) tab = 'single';
+    if (['single', 'batch', 'history', 'cad'].indexOf(tab) === -1) tab = 'single';
     state.tab = tab;
 
     $$('.tab').forEach(function (button) {
@@ -5772,7 +5924,7 @@ var qrcode = function() {
       button.setAttribute('aria-selected', active ? 'true' : 'false');
     });
 
-    ['single', 'batch', 'history'].forEach(function (name) {
+    ['single', 'batch', 'history', 'cad'].forEach(function (name) {
       var panel = $('#panel-' + name);
       if (panel) panel.hidden = name !== tab;
     });
@@ -5800,6 +5952,8 @@ var qrcode = function() {
 
     $('#themeBtn').addEventListener('click', toggleTheme);
     $('#settingsBtn').addEventListener('click', openSettings);
+
+    bindCad();
 
     var input = $('#urlInput');
     input.addEventListener('input', onInput);
@@ -6858,6 +7012,111 @@ var qrcode = function() {
       closeModal();
       onConfirm();
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * CAD 转换（只读文件名，不上传）
+   * ------------------------------------------------------------------ */
+
+  var CAD_MATRIX = {
+    pdf: { label: 'PDF', sources: ['slddrw', 'sldprt', 'step', 'stp'] },
+    dwg: { label: 'DWG', sources: ['slddrw'] },
+    step: { label: 'STEP', sources: ['sldprt'] },
+    sldprt: { label: 'SW 零件', sources: ['step', 'stp'] }
+  };
+
+  function cadTargets(ext) {
+    var out = [];
+    Object.keys(CAD_MATRIX).forEach(function (key) {
+      if (CAD_MATRIX[key].sources.indexOf(ext) !== -1) out.push(key);
+    });
+    return out;
+  }
+
+  function cadExt(name) {
+    var base = String(name || '').replace(/[\\/]/g, '/').split('/').pop();
+    var dot = base.lastIndexOf('.');
+    return dot === -1 ? '' : base.slice(dot + 1).toLowerCase();
+  }
+
+  function bindCad() {
+    var drop = $('#cadDrop');
+    var fileInput = $('#cadFileInput');
+    var textInput = $('#cadTextInput');
+    if (!drop || !fileInput || !textInput) return;
+
+    drop.addEventListener('click', function (event) {
+      if (event.target === fileInput) return;
+      fileInput.click();
+    });
+    drop.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', function () {
+      renderCad(Array.prototype.map.call(fileInput.files, function (f) { return f.name; }));
+    });
+
+    ['dragenter', 'dragover'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.add('is-drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.remove('is-drag');
+      });
+    });
+    drop.addEventListener('drop', function (event) {
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || !files.length) return;
+      renderCad(Array.prototype.map.call(files, function (f) { return f.name; }));
+    });
+
+    textInput.addEventListener('input', function () {
+      var lines = textInput.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      renderCad(lines);
+    });
+  }
+
+  function renderCad(names) {
+    var slot = $('#cadResult');
+    if (!slot) return;
+    var list = (names || []).map(String).filter(Boolean);
+    if (!list.length) {
+      slot.innerHTML = '<div class="notice info">' + icon('box') + '<span>拖入文件后会列出每个文件能转成哪些格式，并给出对应的 sw2pdf 命令。</span></div>';
+      return;
+    }
+
+    var groups = {};
+    var rows = list.map(function (name) {
+      var ext = cadExt(name);
+      var targets = cadTargets(ext);
+      if (targets.length) {
+        targets.forEach(function (t) { groups[t] = (groups[t] || 0) + 1; });
+      }
+      var badges = targets.length
+        ? targets.map(function (t) { return '<span class="badge" data-cat="session">' + CAD_MATRIX[t].label + '</span>'; }).join(' ')
+        : '<span class="badge" data-cat="ad">不支持</span>';
+      return '<tr><td class="cad-name"><code>' + esc(name) + '</code></td><td>.' + esc(ext || '?') + '</td><td>' + badges + '</td></tr>';
+    }).join('');
+
+    var summary = Object.keys(groups).map(function (t) {
+      return '<span class="stat-pill accent"><strong>' + groups[t] + '</strong>个可转 ' + CAD_MATRIX[t].label + '</span>';
+    }).join('');
+
+    var cmds = Object.keys(groups).map(function (t) {
+      return '<li><code>sw2pdf.exe --source "D:\\文件夹" --format ' + t + '</code></li>';
+    }).join('');
+
+    slot.innerHTML =
+      '<div class="batch-summary">' + summary + '</div>' +
+      '<div class="table-wrap"><table class="batch-table cad-table"><thead><tr><th>文件</th><th>类型</th><th>可转为</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      (cmds ? '<div class="notice info cad-cmds">' + icon('keyboard') + '<span>按格式分批执行（同一文件夹可用 <code>--recurse</code> 递归）：<ul>' + cmds + '</ul></span></div>' : '');
   }
 
   function toast(message, type) {
