@@ -307,6 +307,22 @@ h1, h2, h3, p { margin: 0; }
   flex: 0 0 auto;
 }
 
+.offline-btn {
+  gap: 5px;
+  padding-inline: 9px;
+  white-space: nowrap;
+}
+
+.offline-btn.is-offline {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.offline-tip {
+  margin-top: 10px;
+  font-size: 12px;
+}
+
 .icon-btn {
   width: 36px;
   height: 36px;
@@ -2283,6 +2299,9 @@ body.modal-open { overflow: hidden; }
       </nav>
 
       <div class="header-actions">
+        <button class="btn btn-ghost btn-sm offline-btn" id="offlineBtn" type="button" title="下载单文件离线版，拷到没网的电脑上双击即可使用">
+          <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="offlineBtnText">离线版</span>
+        </button>
         <button class="icon-btn theme-btn" id="themeBtn" type="button" title="切换主题" aria-label="切换主题">
           <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
           <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -2606,6 +2625,7 @@ body.modal-open { overflow: hidden; }
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>历史只存 localStorage</li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>随时可一键清空</li>
           </ul>
+          <p class="muted offline-tip" id="offlineTip">没网的电脑也能用：点右上角「离线版」下载单文件，拷过去双击打开。</p>
         </div>
 
         <div class="card tips-card" data-scope="single batch">
@@ -6230,6 +6250,7 @@ var qrcode = function() {
       }, '确认清空');
     });
     $('#historyExport').addEventListener('click', exportHistory);
+    bindOfflineButton();
 
     $('#resetStats').addEventListener('click', function () {
       state.session = { count: 0, removed: 0, saved: 0 };
@@ -6679,6 +6700,47 @@ var qrcode = function() {
       URL.revokeObjectURL(link.href);
       link.remove();
     }, 800);
+  }
+
+  function bindOfflineButton() {
+    var btn = $('#offlineBtn');
+    if (!btn) return;
+    var label = $('#offlineBtnText');
+    var tip = $('#offlineTip');
+    if (location.protocol === 'file:') {
+      btn.classList.add('is-offline');
+      if (label) label.textContent = '离线运行中';
+      btn.title = '当前已是离线单文件版：断网也能用';
+      if (tip) tip.textContent = '当前是离线单文件版：没有网络也能用，所有功能都在这个 HTML 文件里。';
+      btn.addEventListener('click', function () {
+        toast('当前就是离线单文件版，断网也能用；直接双击这个 HTML 文件即可打开', 'success');
+      });
+      return;
+    }
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      fetch(location.href, { cache: 'no-store' })
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return response.text();
+        })
+        .then(function (html) {
+          downloadText('净链-LinkPure.html', html, 'text/html;charset=utf-8');
+          toast('已保存离线单文件版：拷到没网的电脑上双击打开', 'success');
+        })
+        .catch(function () {
+          var link = document.createElement('a');
+          link.href = location.href;
+          link.download = '净链-LinkPure.html';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          toast('已开始下载离线版', 'success');
+        })
+        .then(function () {
+          btn.disabled = false;
+        });
+    });
   }
 
   function csvCell(value) {
