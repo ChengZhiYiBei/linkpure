@@ -1919,6 +1919,7 @@ kbd {
   color: var(--muted);
 }
 
+.site-footer > div { display: contents; }
 .site-footer p { max-width: 620px; }
 .site-footer strong { color: var(--ink-2); }
 .site-footer .muted { color: var(--faint); }
@@ -2295,14 +2296,37 @@ body.modal-open { overflow: hidden; }
 
   <main class="shell">
     <section class="hero">
-      <div class="hero-copy" data-scope="link">
+      <div class="hero-copy" data-scope="single">
         <p class="eyebrow"><span class="pulse"></span>PRIVACY-FIRST · ZERO UPLOAD</p>
         <h1>把链接，<span class="hl">洗干净。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
         <p class="lede">去掉 <code>utm_*</code>、<code>spm</code>、<code>fbclid</code> 这些跟踪尾巴，保留 <code>id</code>、<code>tk</code>、<code>from</code> 这些真正有用的参数。所有处理都在你的浏览器里完成。</p>
         <ul class="hero-points">
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>链接不上传，无请求</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按域名判断，少误删</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案 / 批量 / 二维码</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案自动提取</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>一键生成二维码</li>
+        </ul>
+      </div>
+
+      <div class="hero-copy" data-scope="batch" hidden>
+        <p class="eyebrow"><span class="pulse"></span>BATCH · ONE PER LINE</p>
+        <h1>一批链接，<span class="hl">一起洗干净。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
+        <p class="lede">每行一条，或直接粘贴整段分享文案；单条失败不会影响其他链接，无法识别的文本自动忽略。一次最多处理 300 条，全部在浏览器里完成。</p>
+        <ul class="hero-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案自动提取</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>自动去重，重复跳过</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>复制全部 / 导出 CSV</li>
+        </ul>
+      </div>
+
+      <div class="hero-copy" data-scope="history" hidden>
+        <p class="eyebrow"><span class="pulse"></span>LOCAL HISTORY · 100 MAX</p>
+        <h1>净化过的，<span class="hl">都留在这。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
+        <p class="lede">历史只保存在这台设备上，最多 100 条；访问令牌的值会打码。可以按链接或域名搜索、导出 CSV，或随时一键清空。</p>
+        <ul class="hero-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>只存本机 localStorage</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>访问令牌值自动打码</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>搜索 · 导出 CSV · 清空</li>
         </ul>
       </div>
 
@@ -2317,7 +2341,7 @@ body.modal-open { overflow: hidden; }
         </ul>
       </div>
 
-      <div class="hero-demo" aria-hidden="true" data-scope="link">
+      <div class="hero-demo" aria-hidden="true" data-scope="single">
         <div class="demo-window">
           <div class="demo-bar">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -2345,6 +2369,61 @@ body.modal-open { overflow: hidden; }
         <div class="demo-float">
           <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
           本地完成
+        </div>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true" data-scope="batch" hidden>
+        <div class="demo-window">
+          <div class="demo-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <em>批量净化 · 3 条</em>
+          </div>
+          <div class="demo-body">
+            <div class="demo-label">粘贴 3 条（每行一条）</div>
+            <div class="demo-url">
+              <span>item.taobao.com/item.htm?id=123</span><s>&amp;spm=a1z10.5</s>
+            </div>
+            <div class="demo-url"><span>v.douyin.com/iRNBho6u</span><s>?share_token=…</s></div>
+            <div class="demo-url"><span>mp.weixin.qq.com/s/AbC123</span></div>
+            <div class="demo-divider"><span>批量净化</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
+            <div class="demo-label">2 条成功 · 1 条无法识别已忽略</div>
+            <div class="demo-url demo-url-clean"><span>item.taobao.com/item.htm?id=123</span></div>
+            <div class="demo-url demo-url-clean"><span>v.douyin.com/iRNBho6u</span></div>
+          </div>
+          <div class="demo-foot">
+            <span class="demo-chip">CSV</span>
+            <span>自动去重 · 单条失败不影响其他 · 导出 CSV</span>
+          </div>
+        </div>
+        <div class="demo-float">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          本地完成
+        </div>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true" data-scope="history" hidden>
+        <div class="demo-window">
+          <div class="demo-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <em>历史记录 · 本机</em>
+          </div>
+          <div class="demo-body">
+            <div class="demo-label">最近净化</div>
+            <div class="demo-url"><span>item.taobao.com/item.htm?id=123</span><s>share_token=***</s></div>
+            <div class="demo-url"><span>v.douyin.com/iRNBho6u</span></div>
+            <div class="demo-url"><span>mp.weixin.qq.com/s/AbC123</span><s>chksm=***</s></div>
+            <div class="demo-divider"><span>搜索 / 导出 / 清空</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
+            <div class="demo-label">访问令牌的值已打码</div>
+            <div class="demo-url demo-url-clean"><span>只存这台设备 · 最多 100 条</span></div>
+          </div>
+          <div class="demo-foot">
+            <span class="demo-chip">localStorage</span>
+            <span>搜索 · 导出 CSV · 一键清空</span>
+          </div>
+        </div>
+        <div class="demo-float">
+          <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+          本机保存
         </div>
       </div>
 
@@ -2505,7 +2584,7 @@ body.modal-open { overflow: hidden; }
       </div>
 
       <aside class="side-col">
-        <div class="card stat-card" data-scope="link">
+        <div class="card stat-card" data-scope="single batch">
           <div class="stat-head">
             <span>本次会话</span>
             <button class="text-btn" id="resetStats" type="button">重置</button>
@@ -2518,7 +2597,7 @@ body.modal-open { overflow: hidden; }
           <div class="stat-note" id="statNote">还没有净化记录</div>
         </div>
 
-        <div class="card privacy-card" data-scope="link">
+        <div class="card privacy-card" data-scope="single batch history">
           <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
           <h3>链接不出浏览器</h3>
           <p>净化在本地完成，没有请求、没有账号、没有服务端日志。</p>
@@ -2529,20 +2608,54 @@ body.modal-open { overflow: hidden; }
           </ul>
         </div>
 
-        <div class="card tips-card" data-scope="link">
+        <div class="card tips-card" data-scope="single batch">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>怎么判断删对了？</h3>
           <p><b>标准模式</b>只删广告点击 ID、UTM、平台分享追踪，保留 <code>ref</code>、<code>source</code>、<code>scene</code> 这类可能是功能的参数。</p>
           <p><b>严格模式</b>会删掉所有不在白名单里的参数，适合确定链接没有特殊功能时使用。</p>
           <p class="muted">拿不准时先用标准模式，打开一次确认页面正常。</p>
         </div>
 
-        <div class="card shortcuts-card" data-scope="link">
+        <div class="card shortcuts-card" data-scope="single">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</h3>
           <dl>
             <div><dt>净化当前链接</dt><dd><kbd>⌘</kbd><kbd>↵</kbd></dd></div>
             <div><dt>聚焦输入框</dt><dd><kbd>⌘</kbd><kbd>K</kbd></dd></div>
             <div><dt>关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
           </dl>
+        </div>
+
+        <div class="card tips-card" data-scope="batch" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量规则</h3>
+          <p>每行一条链接，也可以直接粘贴整段分享文案，会自动提取其中的链接。</p>
+          <p><b>自动去重</b>：重复链接只净化一次，重复的跳过。</p>
+          <p><b>单条失败不影响其他</b>；无法识别的文本自动忽略，一次最多处理 300 条。</p>
+          <p class="muted">结果可「复制全部成功项」或「导出 CSV」。</p>
+        </div>
+
+        <div class="card shortcuts-card" data-scope="batch" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</h3>
+          <dl>
+            <div><dt>批量净化</dt><dd><kbd>⌘</kbd><kbd>↵</kbd></dd></div>
+            <div><dt>关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
+          </dl>
+        </div>
+
+        <div class="card privacy-card" data-scope="history" hidden>
+          <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg></div>
+          <h3>历史只在这台设备</h3>
+          <p>历史记录存在浏览器 localStorage 里，没有任何上传。</p>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>最多保留 100 条</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>访问令牌值自动打码</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>随时可一键清空</li>
+          </ul>
+        </div>
+
+        <div class="card tips-card" data-scope="history" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>历史怎么用</h3>
+          <p><b>搜索</b>：按链接或域名过滤记录。</p>
+          <p><b>放回输入框</b>：点单条操作放回「单条净化」重新编辑；令牌值已打码的记录需重新粘贴原始链接。</p>
+          <p><b>导出 CSV</b>：导出当前全部历史；「清空」不可恢复。</p>
         </div>
 
         <div class="card privacy-card" data-scope="cad" hidden>
@@ -2567,8 +2680,14 @@ body.modal-open { overflow: hidden; }
     </div>
 
     <footer class="site-footer">
-      <p><strong>净链 LinkPure</strong> · 规则引擎 <span id="engineVersion">v1.1</span> · 受 <a href="https://github.com/ClearURLs/Addon" target="_blank" rel="noopener">ClearURLs</a> 与 <a href="https://github.com/Smile4ever/Neat-URL" target="_blank" rel="noopener">Neat URL</a> 启发</p>
-      <p class="muted">无追踪、无账号、无后端。删参数之前，先问它是不是真的没用。</p>
+      <div data-scope="single batch history">
+        <p><strong>净链 LinkPure</strong> · 规则引擎 <span id="engineVersion">v1.1</span> · 受 <a href="https://github.com/ClearURLs/Addon" target="_blank" rel="noopener">ClearURLs</a> 与 <a href="https://github.com/Smile4ever/Neat-URL" target="_blank" rel="noopener">Neat URL</a> 启发</p>
+        <p class="muted">无追踪、无账号、无后端。删参数之前，先问它是不是真的没用。</p>
+      </div>
+      <div data-scope="cad" hidden>
+        <p><strong>净链 LinkPure</strong> · CAD 格式转换 · 配合 <a href="SolidWorksPdfSafe/dist/SolidWorksPdfSafe-2.0.0.zip" download>SolidWorksPdfSafe 2.0</a> 使用</p>
+        <p class="muted">源文件零改动 · 前后 SHA-256 校验 · 输出写到源目录之外。</p>
+      </div>
     </footer>
   </main>
 
@@ -5969,6 +6088,25 @@ var qrcode = function() {
     applyTheme();
   }
 
+  var TAB_META = {
+    single: {
+      title: '净链 LinkPure · 把链接洗干净',
+      desc: '纯前端网址净化工具：去掉 utm、spm、fbclid 等跟踪参数，保留功能参数。链接不上传，历史只存本机。'
+    },
+    batch: {
+      title: '净链 LinkPure · 批量净化',
+      desc: '批量网址净化：每行一条链接或整段分享文案，自动去重，单条失败不影响其他，可导出 CSV。全部在本机完成。'
+    },
+    history: {
+      title: '净链 LinkPure · 历史记录',
+      desc: '本机保存的净化历史：最多 100 条，访问令牌自动打码，可搜索、导出 CSV 或一键清空。'
+    },
+    cad: {
+      title: '净链 LinkPure · CAD 格式转换',
+      desc: 'SolidWorks 工程图 / 零件 / STEP 转 PDF、DWG、STEP、SW 零件；由本机 SolidWorks 完成，源文件 SHA-256 校验。'
+    }
+  };
+
   function switchTab(tab, silent) {
     if (['single', 'batch', 'history', 'cad'].indexOf(tab) === -1) tab = 'single';
     state.tab = tab;
@@ -5984,11 +6122,14 @@ var qrcode = function() {
       if (panel) panel.hidden = name !== tab;
     });
 
-    var isCad = tab === 'cad';
+    var meta = TAB_META[tab];
     $$('[data-scope]').forEach(function (el) {
-      el.hidden = (el.getAttribute('data-scope') === 'cad') !== isCad;
+      var scopes = (el.getAttribute('data-scope') || '').split(/\s+/);
+      el.hidden = scopes.indexOf(tab) === -1;
     });
-    document.title = isCad ? '净链 LinkPure · CAD 格式转换' : '净链 LinkPure · 把链接洗干净';
+    document.title = meta.title;
+    var desc = document.querySelector('meta[name="description"]');
+    if (desc) desc.setAttribute('content', meta.desc);
 
     if (tab === 'history') renderHistory();
     if (tab === 'batch') updateBatchCount();
@@ -6923,7 +7064,8 @@ var qrcode = function() {
 
   function openSettings() {
     var settings = state.settings;
-    openModal([
+    var isCad = state.tab === 'cad';
+    var parts = [
       '<form id="settingsForm">',
       '<div class="modal-head"><h2>设置</h2>',
       '<button class="icon-btn" type="button" data-close aria-label="关闭">' + icon('x') + '</button></div>',
@@ -6933,52 +7075,61 @@ var qrcode = function() {
       '<option value="auto"' + (settings.theme === 'auto' ? ' selected' : '') + '>跟随系统</option>',
       '<option value="light"' + (settings.theme === 'light' ? ' selected' : '') + '>浅色</option>',
       '<option value="dark"' + (settings.theme === 'dark' ? ' selected' : '') + '>深色</option>',
-      '</select></div>',
+      '</select></div>'
+    ];
 
-      '<div class="form-row"><label class="form-label" for="setMode">默认净化强度</label>',
-      '<select id="setMode" name="mode">',
-      '<option value="standard"' + (settings.mode === 'standard' ? ' selected' : '') + '>标准：只删高置信跟踪参数</option>',
-      '<option value="strict"' + (settings.mode === 'strict' ? ' selected' : '') + '>严格：删除所有非白名单参数</option>',
-      '</select>',
-      '<p class="form-hint">严格模式可能删掉网站需要的功能参数，建议先确认页面能正常打开。</p></div>',
+    if (isCad) {
+      parts.push('<p class="form-hint">CAD 转换没有额外设置：输出格式、输出目录和命令行参数在 SolidWorksPdfSafe 里选择。转换前的检查项见右侧「转换前先看这几条」。</p>');
+    } else {
+      parts.push(
+        '<div class="form-row"><label class="form-label" for="setMode">默认净化强度</label>',
+        '<select id="setMode" name="mode">',
+        '<option value="standard"' + (settings.mode === 'standard' ? ' selected' : '') + '>标准：只删高置信跟踪参数</option>',
+        '<option value="strict"' + (settings.mode === 'strict' ? ' selected' : '') + '>严格：删除所有非白名单参数</option>',
+        '</select>',
+        '<p class="form-hint">严格模式可能删掉网站需要的功能参数，建议先确认页面能正常打开。</p></div>',
 
-      '<div class="form-checks">',
-      '<label class="check"><input type="checkbox" name="saveHistory"' + (settings.saveHistory ? ' checked' : '') + '><span>保存历史记录（仅本机）</span></label>',
-      '<label class="check"><input type="checkbox" name="keepEmpty"' + (settings.keepEmpty ? ' checked' : '') + '><span>保留空值参数，例如 <code>?a=</code></span></label>',
-      '<label class="check"><input type="checkbox" name="cleanHash"' + (settings.cleanHash ? ' checked' : '') + '><span>同时清理 <code>#</code> 后面的参数</span></label>',
-      '</div>',
+        '<div class="form-checks">',
+        '<label class="check"><input type="checkbox" name="saveHistory"' + (settings.saveHistory ? ' checked' : '') + '><span>保存历史记录（仅本机）</span></label>',
+        '<label class="check"><input type="checkbox" name="keepEmpty"' + (settings.keepEmpty ? ' checked' : '') + '><span>保留空值参数，例如 <code>?a=</code></span></label>',
+        '<label class="check"><input type="checkbox" name="cleanHash"' + (settings.cleanHash ? ' checked' : '') + '><span>同时清理 <code>#</code> 后面的参数</span></label>',
+        '</div>',
 
-      '<div class="form-row"><label class="form-label" for="setRemove">额外移除的参数名</label>',
-      '<textarea id="setRemove" name="extraRemove" placeholder="例如：ref, source, campaign">' + esc(settings.extraRemove) + '</textarea>',
-      '<p class="form-hint">逗号、空格或换行分隔。功能白名单里的参数仍然不会被删除。</p></div>',
+        '<div class="form-row"><label class="form-label" for="setRemove">额外移除的参数名</label>',
+        '<textarea id="setRemove" name="extraRemove" placeholder="例如：ref, source, campaign">' + esc(settings.extraRemove) + '</textarea>',
+        '<p class="form-hint">逗号、空格或换行分隔。功能白名单里的参数仍然不会被删除。</p></div>',
 
-      '<div class="form-row"><label class="form-label" for="setKeep">强制保留的参数名</label>',
-      '<textarea id="setKeep" name="extraKeep" placeholder="例如：my_token, session">' + esc(settings.extraKeep) + '</textarea>',
-      '<p class="form-hint">优先级最高，适合网站特有的功能参数。</p></div>',
+        '<div class="form-row"><label class="form-label" for="setKeep">强制保留的参数名</label>',
+        '<textarea id="setKeep" name="extraKeep" placeholder="例如：my_token, session">' + esc(settings.extraKeep) + '</textarea>',
+        '<p class="form-hint">优先级最高，适合网站特有的功能参数。</p></div>'
+      );
+    }
 
+    parts.push(
       '<div class="modal-actions">',
       '<button class="btn btn-ghost" type="button" data-close>取消</button>',
       '<button class="btn btn-primary" type="submit">保存设置</button>',
       '</div>',
       '</form>'
-    ].join(''));
+    );
+    openModal(parts.join(''));
 
     $('#settingsForm').addEventListener('submit', function (event) {
       event.preventDefault();
       var form = event.currentTarget;
       state.settings.theme = form.elements.theme.value;
-      state.settings.mode = form.elements.mode.value;
-      state.settings.saveHistory = form.elements.saveHistory.checked;
-      state.settings.keepEmpty = form.elements.keepEmpty.checked;
-      state.settings.cleanHash = form.elements.cleanHash.checked;
-      state.settings.extraRemove = form.elements.extraRemove.value;
-      state.settings.extraKeep = form.elements.extraKeep.value;
+      if (form.elements.mode) state.settings.mode = form.elements.mode.value;
+      if (form.elements.saveHistory) state.settings.saveHistory = form.elements.saveHistory.checked;
+      if (form.elements.keepEmpty) state.settings.keepEmpty = form.elements.keepEmpty.checked;
+      if (form.elements.cleanHash) state.settings.cleanHash = form.elements.cleanHash.checked;
+      if (form.elements.extraRemove) state.settings.extraRemove = form.elements.extraRemove.value;
+      if (form.elements.extraKeep) state.settings.extraKeep = form.elements.extraKeep.value;
       saveSettings();
       applyTheme();
       setModeUI();
       closeModal();
 
-      if ($('#urlInput').value.trim()) {
+      if (state.tab !== 'cad' && $('#urlInput').value.trim()) {
         var result = LP.cleanUrl($('#urlInput').value, getOptions());
         if (result.ok) {
           state.result = result;
