@@ -15,6 +15,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -2293,7 +2295,7 @@ body.modal-open { overflow: hidden; }
 
   <main class="shell">
     <section class="hero">
-      <div class="hero-copy">
+      <div class="hero-copy" data-scope="link">
         <p class="eyebrow"><span class="pulse"></span>PRIVACY-FIRST · ZERO UPLOAD</p>
         <h1>把链接，<span class="hl">洗干净。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
         <p class="lede">去掉 <code>utm_*</code>、<code>spm</code>、<code>fbclid</code> 这些跟踪尾巴，保留 <code>id</code>、<code>tk</code>、<code>from</code> 这些真正有用的参数。所有处理都在你的浏览器里完成。</p>
@@ -2301,11 +2303,21 @@ body.modal-open { overflow: hidden; }
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>链接不上传，无请求</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按域名判断，少误删</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>分享文案 / 批量 / 二维码</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>STEP / DWG / PDF / SW 零件互转</li>
         </ul>
       </div>
 
-      <div class="hero-demo" aria-hidden="true">
+      <div class="hero-copy" data-scope="cad" hidden>
+        <p class="eyebrow"><span class="pulse"></span>SOLIDWORKS · LOCAL CONVERT</p>
+        <h1>把图纸，<span class="hl">换个格式。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
+        <p class="lede">SolidWorks 工程图 / 零件 / STEP 互转 <code>PDF</code>、<code>DWG</code>、<code>STEP</code>、<code>SW 零件</code>。转换由本机 SolidWorks 完成，源文件前后做 SHA-256 校验，任何变动立即中止。</p>
+        <ul class="hero-points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>PDF / DWG / STEP / SW 零件</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>源文件零改动，SHA-256 校验</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>输出默认写到源目录之外</li>
+        </ul>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true" data-scope="link">
         <div class="demo-window">
           <div class="demo-bar">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -2333,6 +2345,30 @@ body.modal-open { overflow: hidden; }
         <div class="demo-float">
           <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
           本地完成
+        </div>
+      </div>
+
+      <div class="hero-demo" aria-hidden="true" data-scope="cad" hidden>
+        <div class="demo-window">
+          <div class="demo-bar">
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            <em>D:\图纸\壳体.slddrw</em>
+          </div>
+          <div class="demo-body">
+            <div class="demo-label">源文件</div>
+            <div class="demo-url"><span>D:\图纸\壳体.slddrw</span></div>
+            <div class="demo-divider"><span>转换</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
+            <div class="demo-label">输出文件</div>
+            <div class="demo-url demo-url-clean"><span>D:\图纸_PDF\壳体.pdf</span></div>
+          </div>
+          <div class="demo-foot">
+            <span class="demo-chip">PDF</span>
+            <span>源文件未改动 · SHA-256 前后一致</span>
+          </div>
+        </div>
+        <div class="demo-float">
+          <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
+          本机转换
         </div>
       </div>
     </section>
@@ -2469,7 +2505,7 @@ body.modal-open { overflow: hidden; }
       </div>
 
       <aside class="side-col">
-        <div class="card stat-card">
+        <div class="card stat-card" data-scope="link">
           <div class="stat-head">
             <span>本次会话</span>
             <button class="text-btn" id="resetStats" type="button">重置</button>
@@ -2482,7 +2518,7 @@ body.modal-open { overflow: hidden; }
           <div class="stat-note" id="statNote">还没有净化记录</div>
         </div>
 
-        <div class="card privacy-card">
+        <div class="card privacy-card" data-scope="link">
           <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
           <h3>链接不出浏览器</h3>
           <p>净化在本地完成，没有请求、没有账号、没有服务端日志。</p>
@@ -2493,20 +2529,39 @@ body.modal-open { overflow: hidden; }
           </ul>
         </div>
 
-        <div class="card tips-card">
+        <div class="card tips-card" data-scope="link">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>怎么判断删对了？</h3>
           <p><b>标准模式</b>只删广告点击 ID、UTM、平台分享追踪，保留 <code>ref</code>、<code>source</code>、<code>scene</code> 这类可能是功能的参数。</p>
           <p><b>严格模式</b>会删掉所有不在白名单里的参数，适合确定链接没有特殊功能时使用。</p>
           <p class="muted">拿不准时先用标准模式，打开一次确认页面正常。</p>
         </div>
 
-        <div class="card shortcuts-card">
+        <div class="card shortcuts-card" data-scope="link">
           <h3><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</h3>
           <dl>
             <div><dt>净化当前链接</dt><dd><kbd>⌘</kbd><kbd>↵</kbd></dd></div>
             <div><dt>聚焦输入框</dt><dd><kbd>⌘</kbd><kbd>K</kbd></dd></div>
             <div><dt>关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
           </dl>
+        </div>
+
+        <div class="card privacy-card" data-scope="cad" hidden>
+          <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></div>
+          <h3>本机 SolidWorks 转换</h3>
+          <p>文件只在本机处理，转换由已安装的 SolidWorks 完成。</p>
+          <ul>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>无网络上传</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>源文件 SHA-256 前后校验</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>输出写到源目录之外</li>
+          </ul>
+        </div>
+
+        <div class="card tips-card" data-scope="cad" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>转换前先看这几条</h3>
+          <p><b>需要 SolidWorks</b>（2014 及以上）；DWG 导出优先 <code>ExportToDWG2</code>，建议 2018+。</p>
+          <p><b>DWG 只能由工程图导出</b>；STEP 只能由零件导出。</p>
+          <p><b>装配体暂不支持</b>：<code>.sldasm</code> 请先在 SolidWorks 里另存为零件。</p>
+          <p class="muted">首次使用建议每种格式先拿 1–2 个文件试跑，再批量。</p>
         </div>
       </aside>
     </div>
@@ -5928,6 +5983,12 @@ var qrcode = function() {
       var panel = $('#panel-' + name);
       if (panel) panel.hidden = name !== tab;
     });
+
+    var isCad = tab === 'cad';
+    $$('[data-scope]').forEach(function (el) {
+      el.hidden = (el.getAttribute('data-scope') === 'cad') !== isCad;
+    });
+    document.title = isCad ? '净链 LinkPure · CAD 格式转换' : '净链 LinkPure · 把链接洗干净';
 
     if (tab === 'history') renderHistory();
     if (tab === 'batch') updateBatchCount();
