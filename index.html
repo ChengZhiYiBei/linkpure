@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
-  <!-- 净链 LinkPure 单文件版 · 2026-12-21 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
+  <!-- 净链 LinkPure 单文件版 · 2026-12-22 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
@@ -1331,6 +1331,87 @@ h1, h2, h3, p { margin: 0; }
    Batch
    ========================================================================== */
 
+.panel-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+/* 编辑器：仿 hero 窗口 demo 的「无边框」输入区，批量页和首页说同一种语言 */
+.batch-editor {
+  margin-top: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  overflow: hidden;
+  transition: border-color .18s, box-shadow .18s, background .18s;
+}
+
+.batch-editor:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.batch-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-3);
+}
+
+.win-dots { display: inline-flex; gap: 5px; flex: 0 0 auto; }
+.win-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.win-dots i:nth-child(1) { background: #ff6b5f; }
+.win-dots i:nth-child(2) { background: #f5bf4f; }
+.win-dots i:nth-child(3) { background: #4cc764; }
+
+.batch-editor-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.batch-editor-limit {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.count-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  white-space: nowrap;
+  transition: border-color .18s, background .18s, color .18s;
+}
+
+.count-badge[data-has="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+/* 基础 .batch-input 保留给 CAD 面板的 #cadTextInput；批量编辑器内部覆盖掉边框 */
 .batch-input {
   display: block;
   width: 100%;
@@ -1354,16 +1435,299 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
+.batch-editor .batch-input {
+  min-height: 170px;
+  margin-top: 0;
+  padding: 13px 16px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.batch-editor .batch-input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.batch-editor .batch-input::placeholder { color: var(--faint); opacity: .7; }
+
 .batch-toolbar {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 12px;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-top: 15px;
   flex-wrap: wrap;
 }
 
-.spacer { flex: 1; }
+/* 自动去重开关 */
+.switch-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  user-select: none;
+}
 
+.switch-row input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background .18s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(16, 35, 29, .28);
+  transition: transform .18s;
+}
+
+.switch-row input:checked + .switch { background: var(--accent); }
+.switch-row input:checked + .switch::after { transform: translateX(14px); }
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+[data-theme="dark"] .switch::after { background: #e8f1ec; }
+[data-theme="dark"] .switch-row input:checked + .switch::after { background: #06231e; }
+
+.switch-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.switch-text em {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.batch-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+/* 批量结果：沿用单条结果的报告卡 + compare 语言 */
+.batch-report.has-bad .status-icon {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.batch-meter {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+  margin: 16px 0 2px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.batch-meter i { display: block; height: 100%; border-radius: 999px; min-width: 4px; }
+.batch-meter .m-ok { background: linear-gradient(90deg, var(--accent), #6fe0c8); }
+.batch-meter .m-bad { background: var(--danger); }
+.batch-meter .m-skip { background: var(--line-strong); }
+
+.batch-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bs-cell {
+  padding: 10px 12px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.bs-cell strong {
+  display: block;
+  font-family: var(--mono);
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.bs-cell span {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.bs-cell.is-ok { border-color: var(--accent-line); background: var(--accent-soft); }
+.bs-cell.is-ok strong { color: var(--accent-ink); }
+.bs-cell.is-bad { border-color: var(--danger-line); background: var(--danger-soft); }
+.bs-cell.is-bad strong { color: var(--danger); }
+
+.batch-rows {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.brow {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 10px 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+
+.brow:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.brow.is-bad,
+.brow.is-bad:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  box-shadow: none;
+}
+
+.brow-num {
+  flex: 0 0 20px;
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.brow-main { flex: 1; min-width: 0; }
+
+.brow-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brow-line + .brow-line { margin-top: 3px; }
+
+.brow-tag {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  color: var(--faint);
+}
+
+.brow-tag.clean { color: var(--accent); }
+.brow-tag.bad { color: var(--danger); }
+
+.brow-url {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.brow-line.is-clean .brow-url { color: var(--accent-ink); font-weight: 600; }
+
+.brow-url s {
+  color: var(--muted);
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 1.5px;
+  background: var(--danger-soft);
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.brow-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin-top: 7px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.brow-rule {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+
+.brow-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pchip {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 1.65;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.pmore { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+.brow-err { color: var(--danger); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+
+.brow-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 1px;
+  margin-top: -2px;
+}
+
+.brow-actions .icon-btn.sm { width: 28px; height: 28px; }
+
+/* 通用报表样式：CAD 面板与设置弹窗的 .check 仍在使用，保持原样 */
 .check {
   display: inline-flex;
   align-items: center;
@@ -1378,17 +1742,6 @@ h1, h2, h3, p { margin: 0; }
   width: 14px;
   height: 14px;
   accent-color: var(--accent);
-}
-
-.count-badge {
-  flex: 0 0 auto;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 11px;
 }
 
 .batch-summary {
@@ -1470,60 +1823,6 @@ h1, h2, h3, p { margin: 0; }
   width: 34px;
 }
 
-.batch-table .row-url {
-  max-width: 330px;
-}
-
-.batch-table .row-url code {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 11px;
-  color: var(--ink-2);
-}
-
-.batch-table .row-url.clean code { color: var(--accent-ink); font-weight: 600; }
-
-.batch-table .row-meta {
-  font-size: 11px;
-  color: var(--faint);
-  margin-top: 2px;
-}
-
-.status-dot {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.status-dot::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.status-ok { color: var(--accent); }
-.status-bad { color: var(--danger); }
-
-.table-actions {
-  display: flex;
-  gap: 2px;
-  justify-content: flex-end;
-}
-
-.batch-actions {
-  display: flex;
-  gap: 7px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
 /* ==========================================================================
    History
    ========================================================================== */
@@ -1565,92 +1864,178 @@ h1, h2, h3, p { margin: 0; }
   color: var(--ink);
 }
 
-.history-list { margin-top: 6px; }
+.history-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 16px;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.history-summary strong {
+  font-family: var(--mono);
+  font-weight: 650;
+  color: var(--ink-2);
+}
+
+.history-summary .history-hit { color: var(--accent-ink); font-weight: 600; }
+
+.history-list { margin-top: 10px; }
+
+.history-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-summary + .history-rows { margin-top: 10px; }
 
 .history-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
-  padding: 13px 2px;
-  border-top: 1px solid var(--line);
+  padding: 13px 10px 13px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  transition: border-color .16s, background .16s, box-shadow .16s;
 }
 
-.history-item:first-child { border-top: 0; }
+.history-item:hover {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.history-item.is-pinned {
+  border-color: var(--accent-line);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface-2) 92%);
+}
 
 .hist-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: hsl(var(--h, 160) 58% 93%);
-  color: hsl(var(--h, 160) 45% 30%);
+  border-radius: 11px;
+  background: hsl(var(--h, 160) 58% 90%);
+  color: hsl(var(--h, 160) 46% 28%);
   font-size: 13px;
   font-weight: 750;
   text-transform: uppercase;
+  letter-spacing: -.2px;
 }
 
 [data-theme="dark"] .hist-avatar {
-  background: hsl(var(--h, 160) 24% 20%);
-  color: hsl(var(--h, 160) 55% 76%);
+  background: hsl(var(--h, 160) 26% 20%);
+  color: hsl(var(--h, 160) 58% 76%);
 }
 
 .hist-main { flex: 1; min-width: 0; }
 
+.hist-host {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.hist-host strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.hist-pin-tag {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.hist-time { margin-left: auto; flex: 0 0 auto; white-space: nowrap; }
+
 .hist-url {
+  margin-top: 4px;
   font-family: var(--mono);
   font-size: 12px;
+  line-height: 1.65;
   color: var(--ink-2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color .16s;
 }
 
-.hist-url .hist-original {
-  color: var(--faint);
-  text-decoration: line-through;
-  text-decoration-color: var(--line-strong);
-  margin-right: 7px;
-  font-size: 11px;
-}
+.history-item:hover .hist-url { color: var(--ink); }
 
 .hist-meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 3px;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
   font-size: 11px;
   color: var(--faint);
 }
 
+.hist-meta .hist-saved { color: var(--accent-ink); font-weight: 600; }
+
+.hist-meta .hist-redacted {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface-3);
+  color: var(--muted);
+}
+
 .hist-actions {
+  flex: 0 0 auto;
   display: flex;
   gap: 1px;
-  opacity: .55;
+  opacity: .5;
   transition: opacity .16s;
 }
 
-.history-item:hover .hist-actions { opacity: 1; }
+.history-item:hover .hist-actions,
+.history-item:focus-within .hist-actions { opacity: 1; }
 
 .hist-actions .icon-btn.is-pinned {
   color: var(--accent);
   background: var(--accent-soft);
+  opacity: 1;
 }
 
 .history-empty {
-  padding: 42px 20px;
+  padding: 40px 20px 36px;
   text-align: center;
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 
-.history-empty .icon {
-  width: 26px;
-  height: 26px;
-  color: var(--faint);
-  margin-bottom: 8px;
+.history-empty .empty-art { margin-bottom: 12px; }
+
+.history-empty strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--ink-2);
 }
+
+.history-empty p { margin: 0 auto; max-width: 360px; line-height: 1.6; }
 
 /* ==========================================================================
    Aside
@@ -2240,6 +2625,17 @@ body.modal-open { overflow: hidden; }
   .search-box { flex: 1; }
   .search-box input { width: 100%; }
 
+  .batch-editor-limit { display: none; }
+  .batch-footer-actions { width: 100%; margin-left: 0; }
+  .batch-footer-actions .btn-primary { flex: 1; }
+  .brow { flex-wrap: wrap; }
+  .brow-main { flex-basis: calc(100% - 31px); }
+  .brow-actions { margin-left: auto; }
+  .history-item { flex-wrap: wrap; }
+  .hist-main { flex-basis: calc(100% - 48px); }
+  .hist-actions { width: 100%; justify-content: flex-end; opacity: 1; }
+  .hist-actions .icon-btn.sm { flex: 1; }
+
   .site-footer { flex-direction: column; gap: 6px; }
 }
 
@@ -2521,44 +2917,61 @@ body.modal-open { overflow: hidden; }
         </section>
 
         <section id="panel-batch" class="panel" role="tabpanel" aria-label="批量净化" hidden>
-          <div class="card">
+          <div class="card input-card">
             <div class="card-head">
               <div>
-                <h2 class="field-label">批量净化</h2>
+                <span class="panel-eyebrow">批量净化 · Batch</span>
+                <h2 class="field-label">一次洗干净一批链接</h2>
                 <p class="field-hint">每行一条，也可以直接粘贴整段分享文案；单条失败不会影响其他链接，无法识别的文本会被忽略</p>
               </div>
-              <span class="count-badge" id="batchCount">0 条</span>
+              <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>本地处理</span>
             </div>
-            <textarea id="batchInput" class="batch-input" spellcheck="false"
-              placeholder="https://item.taobao.com/item.htm?spm=...&amp;id=1&#10;https://v.douyin.com/...?share_token=...&#10;https://mp.weixin.qq.com/s/...?chksm=..."></textarea>
+
+            <div class="batch-editor">
+              <div class="batch-editor-bar">
+                <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="batch-editor-title">links.txt</span>
+                <span class="batch-editor-limit">每行一条 · 最多 300 条</span>
+                <span class="count-badge" id="batchCount">识别到 0 条</span>
+              </div>
+              <textarea id="batchInput" class="batch-input" spellcheck="false" aria-label="待净化的链接"
+                placeholder="https://item.taobao.com/item.htm?spm=...&amp;id=1&#10;https://v.douyin.com/...?share_token=...&#10;https://mp.weixin.qq.com/s/...?chksm=..."></textarea>
+            </div>
+
             <div class="batch-toolbar">
-              <label class="check"><input type="checkbox" id="dedupe" checked><span>自动去重</span></label>
-              <span class="spacer"></span>
-              <button class="btn btn-ghost btn-sm" id="batchSample" type="button">填入示例</button>
-              <button class="btn btn-ghost btn-sm" id="batchClear" type="button">清空</button>
-              <button class="btn btn-primary btn-sm" id="batchRun" type="button"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量净化</button>
+              <label class="switch-row" for="dedupe">
+                <input type="checkbox" id="dedupe" checked>
+                <span class="switch" aria-hidden="true"></span>
+                <span class="switch-text">自动去重<em>重复的链接只处理一次</em></span>
+              </label>
+              <div class="batch-footer-actions">
+                <button class="btn btn-ghost btn-sm" id="batchSample" type="button"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>填入示例</button>
+                <button class="btn btn-ghost btn-sm" id="batchClear" type="button"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>清空</button>
+                <button class="btn btn-primary" id="batchRun" type="button"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>批量净化<kbd id="batchKbd">Ctrl + ↵</kbd></button>
+              </div>
             </div>
           </div>
-          <div id="batchResult"></div>
+          <div id="batchResult" class="result-slot"></div>
         </section>
 
         <section id="panel-history" class="panel" role="tabpanel" aria-label="历史记录" hidden>
-          <div class="card">
+          <div class="card input-card">
             <div class="card-head history-head">
               <div>
-                <h2 class="field-label">历史记录</h2>
+                <span class="panel-eyebrow">历史记录 · History</span>
+                <h2 class="field-label">最近净化过的链接</h2>
                 <p class="field-hint">只保存在这台设备上，最多 100 条；访问令牌的值会打码</p>
               </div>
               <div class="history-tools">
                 <div class="search-box">
                   <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-                  <input id="historySearch" type="search" placeholder="搜索链接或域名" autocomplete="off">
+                  <input id="historySearch" type="search" placeholder="搜索链接或域名" autocomplete="off" aria-label="搜索历史记录">
                 </div>
                 <button class="btn btn-ghost btn-sm" id="historyExport" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>导出</button>
-                <button class="btn btn-danger-ghost btn-sm" id="historyClear" type="button">清空</button>
+                <button class="btn btn-danger-ghost btn-sm" id="historyClear" type="button"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>清空</button>
               </div>
             </div>
-          <div id="historyList" class="history-list"></div>
+            <div id="historyList" class="history-list"></div>
           </div>
         </section>
 
@@ -6030,7 +6443,15 @@ var qrcode = function() {
         ? '<kbd>⌘</kbd><kbd>↵</kbd>'
         : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
     }
+
+    var batchKbd = $('#batchKbd');
+    if (batchKbd) {
+      batchKbd.innerHTML = /Mac|iPhone|iPad/i.test(navigator.platform || '')
+        ? '<kbd>⌘</kbd><kbd>↵</kbd>'
+        : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
+    }
     renderEmpty();
+    $('#batchResult').innerHTML = batchEmptyHTML('idle');
     renderHistory();
     updateStats();
     updateHistoryCount();
@@ -6228,7 +6649,7 @@ var qrcode = function() {
     $('#batchRun').addEventListener('click', runBatch);
     $('#batchClear').addEventListener('click', function () {
       $('#batchInput').value = '';
-      $('#batchResult').innerHTML = '';
+      $('#batchResult').innerHTML = batchEmptyHTML('idle');
       state.batch = null;
       updateBatchCount();
     });
@@ -6798,8 +7219,11 @@ var qrcode = function() {
     var urls = LP.extractUrls(text);
     var raw = LP.countUrlLike(text);
     var ignored = Math.max(0, raw - urls.length);
-    $('#batchCount').textContent = '识别到 ' + urls.length + ' 条' +
+    var badge = $('#batchCount');
+    if (!badge) return;
+    badge.textContent = '识别到 ' + urls.length + ' 条' +
       (ignored ? ' · 忽略 ' + ignored + ' 条' : '');
+    badge.setAttribute('data-has', urls.length ? 'true' : 'false');
   }
 
   function runBatch() {
@@ -6836,69 +7260,151 @@ var qrcode = function() {
     }
   }
 
+  function pad2(value) {
+    return (value < 10 ? '0' : '') + value;
+  }
+
+  /* 原始链接里把被删掉的参数用 <s> 划线标出来，读法和单条结果一致 */
+  function strikeRemovedHTML(original, removed) {
+    var src = String(original || '');
+    var marked = {};
+    (removed || []).forEach(function (entry) {
+      if (entry && entry.name) marked[String(entry.name).toLowerCase()] = true;
+    });
+    if (!Object.keys(marked).length) return esc(src);
+
+    var hash = '';
+    var head = src;
+    var hashAt = head.indexOf('#');
+    if (hashAt !== -1) { hash = head.slice(hashAt); head = head.slice(0, hashAt); }
+    var queryAt = head.indexOf('?');
+    if (queryAt === -1) return esc(src);
+
+    var parts = head.slice(queryAt + 1).split('&').map(function (part) {
+      var eq = part.indexOf('=');
+      var rawName = eq === -1 ? part : part.slice(0, eq);
+      var name = rawName;
+      try { name = decodeURIComponent(rawName.replace(/\+/g, ' ')); } catch (error) { /* 保留原样 */ }
+      return marked[String(name).toLowerCase()] ? '<s>' + esc(part) + '</s>' : esc(part);
+    });
+    return esc(head.slice(0, queryAt)) + '?' + parts.join('&') + esc(hash);
+  }
+
+  function batchRowHTML(item, index) {
+    if (!item.ok) {
+      return [
+        '<li class="brow is-bad">',
+        '<span class="brow-num">' + pad2(index + 1) + '</span>',
+        '<div class="brow-main">',
+        '<div class="brow-line"><span class="brow-tag bad">失败</span><code class="brow-url" title="' + esc(item.input) + '">' + esc(item.input) + '</code></div>',
+        '<div class="brow-meta"><span class="brow-err">' + esc(item.message || '这条链接没能处理') + '</span></div>',
+        '</div>',
+        '</li>'
+      ].join('');
+    }
+
+    var removed = item.removed || [];
+    var chips = removed.slice(0, 4).map(function (entry) {
+      return '<i class="pchip" title="' + esc(entry.label || entry.name) + '">' + esc(entry.name) + '</i>';
+    }).join('');
+    if (removed.length > 4) chips += '<span class="pmore">+' + (removed.length - 4) + '</span>';
+
+    var unchanged = item.original === item.cleaned;
+    var lines = unchanged
+      ? '<div class="brow-line is-clean"><span class="brow-tag clean">链接</span><code class="brow-url" title="' + esc(item.cleaned) + '">' + esc(item.cleaned) + '</code></div>'
+      : '<div class="brow-line"><span class="brow-tag">原始</span><code class="brow-url" title="' + esc(item.original) + '">' + strikeRemovedHTML(item.original, removed) + '</code></div>' +
+        '<div class="brow-line is-clean"><span class="brow-tag clean">净化后</span><code class="brow-url" title="' + esc(item.cleaned) + '">' + esc(item.cleaned) + '</code></div>';
+
+    return [
+      '<li class="brow">',
+      '<span class="brow-num">' + pad2(index + 1) + '</span>',
+      '<div class="brow-main">',
+      lines,
+      '<div class="brow-meta">',
+      '<span class="brow-rule">' + esc(item.ruleName || '通用规则') + '</span>',
+      item.removedCount ? '<span>移除 ' + item.removedCount + ' 个参数</span>' : '<span>未移除参数</span>',
+      '<span>节省 ' + Math.max(0, item.savedChars) + ' 字符</span>',
+      chips ? '<span class="brow-chips">' + chips + '</span>' : '',
+      '</div>',
+      '</div>',
+      '<div class="brow-actions">',
+      '<button class="icon-btn sm" type="button" data-batch-copy="' + index + '" title="复制净化后的链接" aria-label="复制净化后的链接">' + icon('copy') + '</button>',
+      '<button class="icon-btn sm" type="button" data-batch-open="' + index + '" title="在新标签页打开" aria-label="在新标签页打开">' + icon('external') + '</button>',
+      '</div>',
+      '</li>'
+    ].join('');
+  }
+
+  function batchEmptyHTML(kind) {
+    var empty = kind === 'none';
+    return [
+      '<div class="empty-card">',
+      '<div class="empty-art">' + icon('layers') + '</div>',
+      '<h2>' + (empty ? '没有识别到链接' : '把链接放进来，一次洗干净一批') + '</h2>',
+      '<p>' + (empty
+        ? '每行放一条链接，或直接粘贴一段包含链接的分享文案。'
+        : '每行一条链接，或直接粘贴一段分享文案；也可以点上方「填入示例」试试。单条失败不影响其他链接，无法识别的文本会被忽略。') + '</p>',
+      '</div>'
+    ].join('');
+  }
+
   function renderBatch(result) {
     if (!result.items.length) {
-      $('#batchResult').innerHTML = [
-        '<div class="empty-card" style="margin-top:16px">',
-        '<div class="empty-art">' + icon('layers') + '</div>',
-        '<h2>没有识别到链接</h2>',
-        '<p>每行放一条链接，或直接粘贴一段包含链接的分享文案。</p>',
-        '</div>'
-      ].join('');
+      $('#batchResult').innerHTML = batchEmptyHTML('none');
       return;
     }
 
-    var rows = result.items.map(function (item, index) {
-      if (!item.ok) {
-        return [
-          '<tr>',
-          '<td class="num">' + (index + 1) + '</td>',
-          '<td><span class="status-dot status-bad">失败</span></td>',
-          '<td class="row-url"><code title="' + esc(item.input) + '">' + esc(item.input) + '</code></td>',
-          '<td class="row-url"><code>' + esc(item.message) + '</code></td>',
-          '<td>—</td>',
-          '<td></td>',
-          '</tr>'
-        ].join('');
-      }
-      return [
-        '<tr>',
-        '<td class="num">' + (index + 1) + '</td>',
-        '<td><span class="status-dot status-ok">成功</span></td>',
-        '<td class="row-url"><code title="' + esc(item.original) + '">' + esc(item.original) + '</code>',
-        '<div class="row-meta">' + esc(item.ruleName) + '</div></td>',
-        '<td class="row-url clean"><code title="' + esc(item.cleaned) + '">' + esc(item.cleaned) + '</code>',
-        '<div class="row-meta">节省 ' + Math.max(0, item.savedChars) + ' 字符</div></td>',
-        '<td><span class="badge" data-cat="global">' + item.removedCount + '</span></td>',
-        '<td><div class="table-actions">',
-        '<button class="icon-btn sm" type="button" data-batch-copy="' + index + '" title="复制">' + icon('copy') + '</button>',
-        '<button class="icon-btn sm" type="button" data-batch-open="' + index + '" title="打开">' + icon('external') + '</button>',
-        '</div></td>',
-        '</tr>'
-      ].join('');
-    }).join('');
+    var duplicateCount = result.duplicates || 0;
+    var ignoredCount = result.ignored || 0;
 
-    var summary = [
-      '<div class="batch-summary">',
-      '<span class="stat-pill accent"><strong>' + result.ok + '</strong>成功</span>',
-      '<span class="stat-pill"><strong>' + result.failed + '</strong>失败</span>',
-      '<span class="stat-pill"><strong>' + result.removedTotal + '</strong>参数移除</span>',
-      '<span class="stat-pill"><strong>' + result.savedTotal + '</strong>字符节省</span>',
-      result.duplicates ? '<span class="stat-pill"><strong>' + result.duplicates + '</strong>重复跳过</span>' : '',
-      result.ignored ? '<span class="stat-pill"><strong>' + result.ignored + '</strong>无法识别已忽略</span>' : '',
-      result.truncated ? '<span class="stat-pill"><strong>!</strong>超出上限，只处理前 300 条</span>' : '',
-      '</div>'
-    ].join('');
+    var cells = [];
+    cells.push('<div class="bs-cell is-ok"><strong>' + result.ok + '</strong><span>成功</span></div>');
+    cells.push('<div class="bs-cell' + (result.failed ? ' is-bad' : '') + '"><strong>' + result.failed + '</strong><span>失败</span></div>');
+    cells.push('<div class="bs-cell"><strong>' + result.removedTotal + '</strong><span>个参数移除</span></div>');
+    cells.push('<div class="bs-cell"><strong>' + result.savedTotal + '</strong><span>字符节省</span></div>');
+    if (duplicateCount) cells.push('<div class="bs-cell"><strong>' + duplicateCount + '</strong><span>重复跳过</span></div>');
+    if (ignoredCount) cells.push('<div class="bs-cell"><strong>' + ignoredCount + '</strong><span>无法识别已忽略</span></div>');
+
+    var meter = '<div class="batch-meter" aria-hidden="true">' +
+      (result.ok ? '<i class="m-ok" style="flex:' + result.ok + ' 1 0"></i>' : '') +
+      (result.failed ? '<i class="m-bad" style="flex:' + result.failed + ' 1 0"></i>' : '') +
+      (duplicateCount ? '<i class="m-skip" style="flex:' + duplicateCount + ' 1 0"></i>' : '') +
+      (ignoredCount ? '<i class="m-skip" style="flex:' + ignoredCount + ' 1 0"></i>' : '') +
+      '</div>';
+
+    var afterChars = 0;
+    result.items.forEach(function (item) {
+      if (item.ok) afterChars += item.cleaned.length;
+    });
+    var savedPercent = result.savedTotal > 0
+      ? Math.round(result.savedTotal / Math.max(1, afterChars + result.savedTotal) * 100)
+      : 0;
+
+    var subParts = ['成功 ' + result.ok + ' 条'];
+    if (result.failed) subParts.push('失败 ' + result.failed + ' 条');
+    if (duplicateCount) subParts.push('重复跳过 ' + duplicateCount + ' 条');
+    if (ignoredCount) subParts.push('忽略 ' + ignoredCount + ' 行无法识别文本');
+    if (result.truncated) subParts.push('超出上限，只处理前 300 条');
+
+    var title = result.failed
+      ? (result.ok ? '批量净化完成，有 ' + result.failed + ' 条失败' : '这批链接全部失败')
+      : '批量净化完成';
 
     $('#batchResult').innerHTML = [
-      summary,
-      '<div class="table-wrap"><table class="batch-table">',
-      '<thead><tr><th>#</th><th>状态</th><th>原始链接</th><th>净化后</th><th>移除</th><th></th></tr></thead>',
-      '<tbody>' + rows + '</tbody>',
-      '</table></div>',
-      '<div class="batch-actions">',
+      '<div class="result-card batch-report' + (result.failed ? ' has-bad' : '') + '">',
+      '<div class="result-head">',
+      '<span class="status-icon">' + icon(result.failed ? 'alert' : 'check') + '</span>',
+      '<div><div class="result-title">' + title + '<span class="rule-chip">共 ' + result.items.length + ' 条</span></div>',
+      '<p class="result-sub">' + subParts.join(' · ') + '</p></div>',
+      savedPercent > 0 ? '<div class="result-score"><strong>-' + savedPercent + '%</strong><span>字符减少</span></div>' : '',
+      '</div>',
+      meter,
+      '<div class="batch-stats">' + cells.join('') + '</div>',
+      '<ol class="batch-rows">' + result.items.map(batchRowHTML).join('') + '</ol>',
+      '<div class="result-actions">',
       '<button class="btn btn-primary btn-sm" type="button" data-batch-act="copy-all">' + icon('copy') + '复制全部成功项</button>',
       '<button class="btn btn-sm" type="button" data-batch-act="export">' + icon('download') + '导出 CSV</button>',
+      '</div>',
       '</div>'
     ].join('');
   }
@@ -7030,41 +7536,60 @@ var qrcode = function() {
     });
 
     if (!list.length) {
+      var searching = !!state.history.length && !!query;
       listHost.innerHTML = [
         '<div class="history-empty">',
-        icon('history'),
-        '<p>' + (state.history.length ? '没有匹配的记录' : '还没有历史记录，净化一条链接就会出现在这里。') + '</p>',
+        '<div class="empty-art">' + icon(searching ? 'search' : 'history') + '</div>',
+        '<strong>' + (searching ? '没有匹配的记录' : '还没有历史记录') + '</strong>',
+        '<p>' + (searching
+          ? '换个关键词试试，或者清空搜索框查看全部 ' + state.history.length + ' 条记录。'
+          : '去「单条净化」或「批量净化」洗一条链接，结果会出现在这里。') + '</p>',
         '</div>'
       ].join('');
       return;
     }
 
-    listHost.innerHTML = list.map(historyItemHTML).join('');
+    var pinned = 0;
+    list.forEach(function (item) { if (item.pinned) pinned += 1; });
+
+    var summary = [
+      '<div class="history-summary">',
+      '<span>共 <strong>' + state.history.length + '</strong> 条</span>',
+      query ? '<span class="history-hit">匹配 ' + list.length + ' 条</span>' : '',
+      pinned ? '<span>置顶 <strong>' + pinned + '</strong> 条</span>' : '',
+      '</div>'
+    ].join('');
+
+    listHost.innerHTML = summary + '<div class="history-rows">' + list.map(historyItemHTML).join('') + '</div>';
   }
 
   function historyItemHTML(item) {
     var letter = (item.host || '?').replace(/^www\./, '').charAt(0).toUpperCase();
     var hue = hashHue(item.host || '');
+
+    var meta = [];
+    if (item.removed) meta.push('<span class="hist-saved">移除 ' + item.removed + ' 个参数</span>');
+    meta.push('<span>节省 ' + item.saved + ' 字符</span>');
+    if (item.redacted) meta.push('<span class="hist-redacted">令牌已打码</span>');
+
     return [
-      '<article class="history-item" data-id="' + esc(item.id) + '">',
+      '<article class="history-item' + (item.pinned ? ' is-pinned' : '') + '" data-id="' + esc(item.id) + '">',
       '<div class="hist-avatar" style="--h:' + hue + '">' + esc(letter) + '</div>',
       '<div class="hist-main">',
-      '<div class="hist-url" title="' + esc(item.original) + '">' + esc(item.cleaned) + '</div>',
-      '<div class="hist-meta">',
-      '<span>' + esc(item.host) + '</span><span>·</span>',
-      '<span>移除 ' + item.removed + '</span><span>·</span>',
-      '<span>节省 ' + item.saved + ' 字符</span><span>·</span>',
-      '<span>' + timeAgo(item.at) + '</span>',
-      item.redacted ? '<span>· 令牌已打码</span>' : '',
-      item.pinned ? '<span>· 已置顶</span>' : '',
+      '<div class="hist-host">',
+      '<strong title="' + esc(item.host) + '">' + esc(item.host) + '</strong>',
+      item.pinned ? '<span class="hist-pin-tag">已置顶</span>' : '',
+      '<span class="hist-time">' + timeAgo(item.at) + '</span>',
       '</div>',
+      '<div class="hist-url" title="' + esc(item.original) + '">' + esc(item.cleaned) + '</div>',
+      '<div class="hist-meta">' + meta.join('') + '</div>',
       '</div>',
       '<div class="hist-actions">',
-      '<button class="icon-btn sm" type="button" data-act="copy" title="复制">' + icon('copy') + '</button>',
-      '<button class="icon-btn sm" type="button" data-act="open" title="打开">' + icon('external') + '</button>',
-      '<button class="icon-btn sm" type="button" data-act="restore" title="放回输入框">' + icon('refresh') + '</button>',
-      '<button class="icon-btn sm' + (item.pinned ? ' is-pinned' : '') + '" type="button" data-act="pin" title="置顶">' + icon('pin') + '</button>',
-      '<button class="icon-btn sm" type="button" data-act="delete" title="删除">' + icon('trash') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="copy" title="复制" aria-label="复制">' + icon('copy') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="open" title="打开" aria-label="打开">' + icon('external') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="restore" title="放回输入框" aria-label="放回输入框">' + icon('refresh') + '</button>',
+      '<button class="icon-btn sm' + (item.pinned ? ' is-pinned' : '') + '" type="button" data-act="pin" title="置顶" aria-label="置顶">' + icon('pin') + '</button>',
+      '<button class="icon-btn sm" type="button" data-act="delete" title="删除" aria-label="删除">' + icon('trash') + '</button>',
       '</div>',
       '</article>'
     ].join('');
