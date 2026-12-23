@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="light">
 <head>
-  <!-- 净链 LinkPure 单文件版 · 2026-12-22 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
+  <!-- 净链 LinkPure 单文件版 · 2026-12-23 · 由 build.mjs 生成，请修改 linkpure/ 下的源码 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
@@ -2141,6 +2141,213 @@ h1, h2, h3, p { margin: 0; }
 .cad-cmds ul { margin: 6px 0 0; padding-left: 16px; }
 .cad-cmds code { font-size: 12px; color: var(--ink); }
 
+/* ==========================================================================
+   图片格式互转（PNG / JPG / SVG）
+   ========================================================================== */
+
+#imgFileInput { pointer-events: none; }
+
+.img-drop.is-drag {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.seg-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.img-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 14px;
+}
+
+.img-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
+.img-files {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.img-file {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-2);
+}
+
+.img-tag {
+  flex: 0 0 auto;
+  min-width: 34px;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-3);
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .4px;
+  color: var(--ink-2);
+}
+
+.img-tag[data-fmt="png"] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+.img-tag[data-fmt="jpg"] { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn); }
+.img-tag[data-fmt="svg"] { border-color: var(--info-line); background: var(--info-soft); color: var(--info); }
+.img-tag[data-fmt="other"] { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+
+.img-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.img-meta {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--faint);
+}
+
+.img-meta.is-bad { color: var(--danger); }
+.img-meta.is-warn { color: var(--warn); }
+
+.img-result { margin-top: 16px; }
+.img-result:empty { display: none; }
+
+.img-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.img-summary .stat-pill.is-bad {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.img-summary .stat-pill.is-bad strong { color: var(--danger); }
+.img-summary .btn { margin-left: auto; }
+
+.img-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.img-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+
+.img-row.is-fail {
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+
+.img-thumb-wrap {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--surface-2);
+  background-image:
+    linear-gradient(45deg, var(--surface-3) 25%, transparent 25%, transparent 75%, var(--surface-3) 75%),
+    linear-gradient(45deg, var(--surface-3) 25%, transparent 25%, transparent 75%, var(--surface-3) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+.img-thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.img-main { flex: 1; min-width: 0; }
+
+.img-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.img-out code {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--accent-ink);
+}
+
+.img-arrow {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .3px;
+  color: var(--muted);
+}
+
+.img-row .img-meta { margin-top: 3px; }
+.img-row .btn { flex: 0 0 auto; }
+
+.img-fail-icon {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--danger-line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--danger);
+}
+
+.img-fail-icon .icon { width: 16px; height: 16px; }
+
 .stat-card { padding: 17px; }
 
 .stat-head {
@@ -2631,6 +2838,12 @@ body.modal-open { overflow: hidden; }
   .brow { flex-wrap: wrap; }
   .brow-main { flex-basis: calc(100% - 31px); }
   .brow-actions { margin-left: auto; }
+
+  .img-actions { width: 100%; margin-left: 0; }
+  .img-actions .btn-primary { flex: 1; }
+  .img-row { flex-wrap: wrap; }
+  .img-row .btn { margin-left: auto; }
+
   .history-item { flex-wrap: wrap; }
   .hist-main { flex-basis: calc(100% - 48px); }
   .hist-actions { width: 100%; justify-content: flex-end; opacity: 1; }
@@ -2645,6 +2858,10 @@ body.modal-open { overflow: hidden; }
   .result-actions .btn { flex-basis: calc(50% - 4px); }
   .stat-grid { gap: 4px; }
   .modal { padding: 17px; }
+
+  .img-file { flex-wrap: wrap; row-gap: 2px; }
+  .img-file .icon-btn { order: 3; margin-left: auto; }
+  .img-file .img-meta { order: 4; flex-basis: 100%; }
 }
 
 </style>
@@ -2678,6 +2895,7 @@ body.modal-open { overflow: hidden; }
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 20 10-10a2.8 2.8 0 0 0-4-4L3 16"/><path d="M8 21h13"/><path d="m6 12 6 6"/></symbol>
     <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5"/><path d="M12 12v10"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -2699,7 +2917,7 @@ body.modal-open { overflow: hidden; }
           <span class="tab-count" id="historyTabCount">0</span>
         </button>
         <button class="tab" data-tab="cad" type="button" role="tab" aria-selected="false" aria-controls="panel-cad">
-          <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>CAD 转换
+          <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>格式转换
         </button>
       </nav>
 
@@ -2755,13 +2973,13 @@ body.modal-open { overflow: hidden; }
       </div>
 
       <div class="hero-copy" data-scope="cad" hidden>
-        <p class="eyebrow"><span class="pulse"></span>SOLIDWORKS · LOCAL CONVERT</p>
-        <h1>把图纸，<span class="hl">换个格式。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
-        <p class="lede">SolidWorks 工程图 / 零件 / STEP 互转 <code>PDF</code>、<code>DWG</code>、<code>STEP</code>、<code>SW 零件</code>。转换由本机 SolidWorks 完成，源文件前后做 SHA-256 校验，任何变动立即中止。</p>
+        <p class="eyebrow"><span class="pulse"></span>LOCAL FORMAT · ZERO UPLOAD</p>
+        <h1>图片和图纸，<span class="hl">换个格式。<svg class="underline" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10c38-7 80-8 120-5s58 1 94-3"/></svg></span></h1>
+        <p class="lede"><code>PNG</code> / <code>JPG</code> / <code>SVG</code> 在浏览器里本地互转，保持原始像素尺寸不缩放；SolidWorks 工程图 / 零件 / STEP 互转 <code>PDF</code>、<code>DWG</code>、<code>STEP</code>、<code>SW 零件</code>，源文件前后做 SHA-256 校验。</p>
         <ul class="hero-points">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>PDF / DWG / STEP / SW 零件</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>PNG / JPG / SVG 互转，不缩放</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>原图嵌入 SVG，不重复压缩</li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>源文件零改动，SHA-256 校验</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>输出默认写到源目录之外</li>
         </ul>
       </div>
 
@@ -2855,23 +3073,24 @@ body.modal-open { overflow: hidden; }
         <div class="demo-window">
           <div class="demo-bar">
             <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-            <em>D:\图纸\壳体.slddrw</em>
+            <em>diagram.png · 2048 × 1365</em>
           </div>
           <div class="demo-body">
-            <div class="demo-label">源文件</div>
-            <div class="demo-url"><span>D:\图纸\壳体.slddrw</span></div>
-            <div class="demo-divider"><span>转换</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
-            <div class="demo-label">输出文件</div>
-            <div class="demo-url demo-url-clean"><span>D:\图纸_PDF\壳体.pdf</span></div>
+            <div class="demo-label">源图片</div>
+            <div class="demo-url"><span>diagram.png</span></div>
+            <div class="demo-divider"><span>本地转换</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></div>
+            <div class="demo-label">输出文件 · 尺寸不变</div>
+            <div class="demo-url demo-url-clean"><span>diagram.svg</span></div>
+            <div class="demo-url demo-url-clean"><span>diagram.jpg</span></div>
           </div>
           <div class="demo-foot">
-            <span class="demo-chip">PDF</span>
-            <span>源文件未改动 · SHA-256 前后一致</span>
+            <span class="demo-chip">无损</span>
+            <span>原图嵌入 SVG · 不重编码 · 不缩放</span>
           </div>
         </div>
         <div class="demo-float">
-          <svg class="icon" aria-hidden="true"><use href="#i-box"/></svg>
-          本机转换
+          <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+          本地完成
         </div>
       </div>
     </section>
@@ -2975,10 +3194,60 @@ body.modal-open { overflow: hidden; }
           </div>
         </section>
 
-        <section id="panel-cad" class="panel" role="tabpanel" aria-label="CAD 格式转换" hidden>
+        <section id="panel-cad" class="panel" role="tabpanel" aria-label="格式转换：图片与 CAD" hidden>
+          <div class="card input-card" id="imgCard">
+            <div class="card-head">
+              <div>
+                <span class="panel-eyebrow">图片格式 · Image</span>
+                <h2 class="field-label">PNG / JPG / SVG 互转</h2>
+                <p class="field-hint">保持原始像素尺寸、不缩放；PNG ↔ SVG 把原图原样嵌进 SVG，不重新压缩；JPG 用最高质量，透明处填白。转换全部在浏览器里完成。</p>
+              </div>
+              <span class="local-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>本地处理</span>
+            </div>
+
+            <div class="cad-drop img-drop" id="imgDrop" tabindex="0" role="button" aria-label="拖入或选择图片文件">
+              <svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>
+              <div>
+                <strong>拖入 .png / .jpg / .svg 图片，可一次多张</strong>
+                <span>或点击选择文件；只在本机浏览器里解码转换，不会上传</span>
+              </div>
+              <input id="imgFileInput" type="file" multiple accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml">
+            </div>
+
+            <ul id="imgFiles" class="img-files" hidden></ul>
+
+            <div class="img-toolbar">
+              <div class="segment-wrap">
+                <span class="seg-label">转成</span>
+                <div class="segment" id="imgFormat" role="radiogroup" aria-label="输出图片格式">
+                  <button class="seg is-active" data-img-format="png" type="button" role="radio" aria-checked="true">PNG</button>
+                  <button class="seg" data-img-format="jpg" type="button" role="radio" aria-checked="false">JPG</button>
+                  <button class="seg" data-img-format="svg" type="button" role="radio" aria-checked="false">SVG</button>
+                </div>
+                <span class="seg-note" id="imgFormatNote">PNG：无损，保留透明</span>
+              </div>
+              <div class="segment-wrap img-scale" id="imgScaleWrap" hidden>
+                <span class="seg-label">SVG 渲染</span>
+                <div class="segment" id="imgScale" role="radiogroup" aria-label="SVG 渲染倍率">
+                  <button class="seg" data-img-scale="1" type="button" role="radio" aria-checked="false">1×</button>
+                  <button class="seg is-active" data-img-scale="2" type="button" role="radio" aria-checked="true">2×</button>
+                  <button class="seg" data-img-scale="4" type="button" role="radio" aria-checked="false">4×</button>
+                </div>
+                <span class="seg-note">矢量重新渲染，尺寸 = 原尺寸 × 倍率</span>
+              </div>
+              <div class="img-actions">
+                <button class="btn btn-ghost btn-sm" id="imgClear" type="button"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>清空</button>
+                <button class="btn btn-primary" id="imgRun" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span id="imgRunText">开始转换</span><kbd id="imgKbd">Ctrl↵</kbd></button>
+              </div>
+            </div>
+
+            <div id="imgResult" class="img-result"></div>
+          </div>
+
           <div class="card input-card">
             <div class="card-head">
               <div>
+                <span class="panel-eyebrow">CAD 图纸 · SolidWorks</span>
                 <h2 class="field-label">CAD 格式转换</h2>
                 <p class="field-hint">把 SolidWorks 工程图 / 零件 / STEP 文件转成 PDF、DWG、STEP 或 SolidWorks 零件。拖入文件只读取文件名判断能转什么，不会上传。</p>
               </div>
@@ -3101,22 +3370,38 @@ body.modal-open { overflow: hidden; }
         </div>
 
         <div class="card privacy-card" data-scope="cad" hidden>
-          <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></div>
-          <h3>本机 SolidWorks 转换</h3>
-          <p>文件只在本机处理，转换由已安装的 SolidWorks 完成。</p>
+          <div class="privacy-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+          <h3>本机转换，不上传</h3>
+          <p>图片在浏览器里解码重编码；CAD 由本机 SolidWorks 转换，没有任何上传。</p>
           <ul>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>无网络上传</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>源文件 SHA-256 前后校验</li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>输出写到源目录之外</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>图片不缩放，原图嵌入 SVG</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>CAD 源文件 SHA-256 前后校验</li>
           </ul>
         </div>
 
         <div class="card tips-card" data-scope="cad" hidden>
-          <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>转换前先看这几条</h3>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg>图片怎么转才不糊？</h3>
+          <p><b>PNG / JPG → SVG</b>：把原图字节直接嵌进 SVG，不重新压缩，像素和尺寸都不变。</p>
+          <p><b>SVG → PNG / JPG</b>：按矢量重新渲染，默认 2× 更清晰，可切 1× / 4×。</p>
+          <p><b>PNG → JPG</b>：JPG 不支持透明，透明处填白；用最高质量，保持原始尺寸。</p>
+          <p class="muted">同格式（如 PNG → PNG）不重新编码，直接给原文件；SVG 引用的外链图片 / 字体本地不会加载。</p>
+        </div>
+
+        <div class="card tips-card" data-scope="cad" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>CAD 转换前先看这几条</h3>
           <p><b>需要 SolidWorks</b>（2014 及以上）；DWG 导出优先 <code>ExportToDWG2</code>，建议 2018+。</p>
           <p><b>DWG 只能由工程图导出</b>；STEP 只能由零件导出。</p>
           <p><b>装配体暂不支持</b>：<code>.sldasm</code> 请先在 SolidWorks 里另存为零件。</p>
           <p class="muted">首次使用建议每种格式先拿 1–2 个文件试跑，再批量。</p>
+        </div>
+
+        <div class="card shortcuts-card" data-scope="cad" hidden>
+          <h3><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</h3>
+          <dl>
+            <div><dt>开始转换</dt><dd><kbd>⌘</kbd><kbd>↵</kbd></dd></div>
+            <div><dt>关闭弹窗</dt><dd><kbd>Esc</kbd></dd></div>
+          </dl>
         </div>
       </aside>
     </div>
@@ -3127,8 +3412,8 @@ body.modal-open { overflow: hidden; }
         <p class="muted">无追踪、无账号、无后端。删参数之前，先问它是不是真的没用。</p>
       </div>
       <div data-scope="cad" hidden>
-        <p><strong>净链 LinkPure</strong> · CAD 格式转换 · 配合 <a href="SolidWorksPdfSafe/dist/SolidWorksPdfSafe-2.0.0.zip" download>SolidWorksPdfSafe 2.0</a> 使用</p>
-        <p class="muted">源文件零改动 · 前后 SHA-256 校验 · 输出写到源目录之外。</p>
+        <p><strong>净链 LinkPure</strong> · 格式转换 · 图片在浏览器里互转 · CAD 配合 <a href="SolidWorksPdfSafe/dist/SolidWorksPdfSafe-2.0.0.zip" download>SolidWorksPdfSafe 2.0</a> 使用</p>
+        <p class="muted">图片不缩放、不重复压缩 · CAD 源文件零改动、前后 SHA-256 校验。</p>
       </div>
     </footer>
   </main>
@@ -6437,19 +6722,13 @@ var qrcode = function() {
     var versionNode = $('#engineVersion');
     if (versionNode) versionNode.textContent = LP.VERSION;
 
-    var cleanKbd = $('#cleanKbd');
-    if (cleanKbd) {
-      cleanKbd.innerHTML = /Mac|iPhone|iPad/i.test(navigator.platform || '')
-        ? '<kbd>⌘</kbd><kbd>↵</kbd>'
-        : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
-    }
-
-    var batchKbd = $('#batchKbd');
-    if (batchKbd) {
-      batchKbd.innerHTML = /Mac|iPhone|iPad/i.test(navigator.platform || '')
-        ? '<kbd>⌘</kbd><kbd>↵</kbd>'
-        : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
-    }
+    var isMac = /Mac|iPhone|iPad/i.test(navigator.platform || '');
+    ['#cleanKbd', '#batchKbd', '#imgKbd'].forEach(function (selector) {
+      var node = $(selector);
+      if (node) {
+        node.innerHTML = isMac ? '<kbd>⌘</kbd><kbd>↵</kbd>' : '<kbd>Ctrl</kbd><kbd>↵</kbd>';
+      }
+    });
     renderEmpty();
     $('#batchResult').innerHTML = batchEmptyHTML('idle');
     renderHistory();
@@ -6552,8 +6831,8 @@ var qrcode = function() {
       desc: '本机保存的净化历史：最多 100 条，访问令牌自动打码，可搜索、导出 CSV 或一键清空。'
     },
     cad: {
-      title: '净链 LinkPure · CAD 格式转换',
-      desc: 'SolidWorks 工程图 / 零件 / STEP 转 PDF、DWG、STEP、SW 零件；由本机 SolidWorks 完成，源文件 SHA-256 校验。'
+      title: '净链 LinkPure · 格式转换（图片与 CAD）',
+      desc: 'PNG / JPG / SVG 本地互转，保持原始尺寸、不重复压缩；SolidWorks 工程图 / 零件 / STEP 转 PDF、DWG、STEP、SW 零件，源文件 SHA-256 校验。'
     }
   };
 
@@ -6606,6 +6885,7 @@ var qrcode = function() {
     $('#settingsBtn').addEventListener('click', openSettings);
 
     bindCad();
+    bindImageConvert();
 
     var input = $('#urlInput');
     input.addEventListener('input', onInput);
@@ -6626,7 +6906,7 @@ var qrcode = function() {
       loadSample(key);
     });
 
-    $$('.seg').forEach(function (button) {
+    $$('.seg[data-mode]').forEach(function (button) {
       button.addEventListener('click', function () {
         state.settings.mode = button.getAttribute('data-mode');
         saveSettings();
@@ -6698,6 +6978,12 @@ var qrcode = function() {
         } else if (state.tab === 'batch') {
           event.preventDefault();
           runBatch();
+        } else if (state.tab === 'cad') {
+          var active = event.target;
+          if (!active || !active.closest || !active.closest('#cadTextInput')) {
+            event.preventDefault();
+            runImgConvert();
+          }
         }
       }
       if (mod && event.key.toLowerCase() === 'k') {
@@ -7702,7 +7988,7 @@ var qrcode = function() {
     ];
 
     if (isCad) {
-      parts.push('<p class="form-hint">CAD 转换没有额外设置：输出格式、输出目录和命令行参数在 SolidWorksPdfSafe 里选择。转换前的检查项见右侧「转换前先看这几条」。</p>');
+      parts.push('<p class="form-hint">格式转换没有额外设置：图片在浏览器里直接互转；CAD 的输出格式、输出目录和命令行参数在 SolidWorksPdfSafe 里选择。转换前的检查项见右侧提示卡。</p>');
     } else {
       parts.push(
         '<div class="form-row"><label class="form-label" for="setMode">默认净化强度</label>',
@@ -7764,7 +8050,7 @@ var qrcode = function() {
   }
 
   function setModeUI() {
-    $$('.seg').forEach(function (button) {
+    $$('.seg[data-mode]').forEach(function (button) {
       var active = button.getAttribute('data-mode') === state.settings.mode;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-checked', active ? 'true' : 'false');
@@ -7847,6 +8133,707 @@ var qrcode = function() {
       closeModal();
       onConfirm();
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 图片格式互转（PNG / JPG / SVG，全部在浏览器里完成）
+   * ------------------------------------------------------------------ */
+
+  var IMG_MAX_PIXELS = 120000000;
+  var IMG_MAX_BYTES = 60 * 1024 * 1024;
+  var IMG_MAX_FILES = 30;
+  var IMG_FORMATS = {
+    png: { label: 'PNG', mime: 'image/png' },
+    jpg: { label: 'JPG', mime: 'image/jpeg' },
+    svg: { label: 'SVG', mime: 'image/svg+xml' }
+  };
+  var IMG_NOTES = {
+    png: 'PNG：无损，保留透明',
+    jpg: 'JPG：最高质量，透明处填白',
+    svg: 'SVG：原图直接嵌入，像素不变'
+  };
+  var imgState = { items: [], results: [], format: 'png', scale: 2, busy: false, seq: 0, runId: 0 };
+  var CRC_TABLE = null;
+
+  function imgExtOf(name) {
+    var base = String(name || '').replace(/[\\/]/g, '/').split('/').pop();
+    var dot = base.lastIndexOf('.');
+    return dot === -1 ? '' : base.slice(dot + 1).toLowerCase();
+  }
+
+  function imgKindOf(file) {
+    var ext = imgExtOf(file && file.name);
+    var type = String(file && file.type || '').toLowerCase();
+    if (ext === 'png' || type === 'image/png') return 'png';
+    if (ext === 'jpg' || ext === 'jpeg' || type === 'image/jpeg') return 'jpg';
+    if (ext === 'svg' || type === 'image/svg+xml') return 'svg';
+    return 'other';
+  }
+
+  function trimNumber(value) {
+    return String(parseFloat(Number(value).toFixed(2)));
+  }
+
+  function formatBytes(bytes) {
+    if (!isFinite(bytes) || bytes < 0) return '—';
+    if (bytes < 1024) return Math.round(bytes) + ' B';
+    if (bytes < 1048576) return trimNumber(bytes / 1024) + ' KB';
+    if (bytes < 1073741824) return trimNumber(bytes / 1048576) + ' MB';
+    return trimNumber(bytes / 1073741824) + ' GB';
+  }
+
+  function bytesToBase64(bytes) {
+    var chunk = 0x8000;
+    var parts = [];
+    for (var i = 0; i < bytes.length; i += chunk) {
+      parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+    }
+    return btoa(parts.join(''));
+  }
+
+  function decodeImageBlob(blob) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function () {
+        resolve({ img: img, url: url, width: img.naturalWidth, height: img.naturalHeight });
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('图片解码失败，文件可能已损坏'));
+      };
+      img.src = url;
+    });
+  }
+
+  function parseSvgSize(text) {
+    var doc;
+    try {
+      doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    } catch (err) {
+      doc = null;
+    }
+    var root = doc && doc.documentElement;
+    if (!root || String(root.localName || root.nodeName).toLowerCase() !== 'svg') {
+      throw new Error('不是有效的 SVG 文件');
+    }
+    var viewBox = String(root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    var hasViewBox = viewBox.length === 4 && viewBox[2] > 0 && viewBox[3] > 0;
+    var vbW = hasViewBox ? viewBox[2] : 0;
+    var vbH = hasViewBox ? viewBox[3] : 0;
+
+    function lengthOf(value) {
+      if (!value) return 0;
+      var match = /^\s*([0-9]*\.?[0-9]+)\s*(px|pt|pc|mm|cm|in|em|ex|%)?\s*$/i.exec(String(value));
+      if (!match) return 0;
+      var unit = (match[2] || 'px').toLowerCase();
+      if (unit === '%') return 0;
+      var factor = { px: 1, pt: 96 / 72, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96, em: 16, ex: 8 }[unit] || 1;
+      return parseFloat(match[1]) * factor;
+    }
+
+    var w = lengthOf(root.getAttribute('width'));
+    var h = lengthOf(root.getAttribute('height'));
+    if (w > 0 && h > 0) return { width: w, height: h };
+    if (w > 0 && vbH > 0) return { width: w, height: w * vbH / vbW };
+    if (h > 0 && vbW > 0) return { width: h * vbW / vbH, height: h };
+    if (hasViewBox) return { width: vbW, height: vbH };
+    if (w > 0) return { width: w, height: w };
+    if (h > 0) return { width: h, height: h };
+    return { width: 300, height: 150 };
+  }
+
+  function svgExternalRefs(text) {
+    var refs = [];
+    var seen = {};
+    var hit;
+    function check(value) {
+      var v = String(value || '').trim();
+      if (!v || v.charAt(0) === '#' || /^data:/i.test(v) || seen[v]) return;
+      seen[v] = true;
+      refs.push(v);
+    }
+    var reHref = /(?:xlink:href|href)\s*=\s*["']([^"']+)["']/gi;
+    var reUrl = /url\(\s*['"]?([^'")]+)['"]?\s*\)/gi;
+    while ((hit = reHref.exec(text))) check(hit[1]);
+    while ((hit = reUrl.exec(text))) check(hit[1]);
+    return refs;
+  }
+
+  function svgEmbeddedBlob(bytes, mime, width, height) {
+    var text = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="xMidYMid meet">' +
+      '<image width="' + width + '" height="' + height + '" href="data:' + mime + ';base64,' + bytesToBase64(bytes) + '"/>' +
+      '</svg>\n';
+    return new Blob([text], { type: 'image/svg+xml' });
+  }
+
+  function sizedSvgBlob(text, width, height) {
+    var doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+    var root = doc && doc.documentElement;
+    if (!root) return null;
+    if (!root.getAttribute('viewBox')) {
+      var size = parseSvgSize(text);
+      root.setAttribute('viewBox', '0 0 ' + size.width + ' ' + size.height);
+    }
+    root.setAttribute('width', String(width));
+    root.setAttribute('height', String(height));
+    return new Blob([new XMLSerializer().serializeToString(doc)], { type: 'image/svg+xml' });
+  }
+
+  function rasterCanvas(img, width, height, background) {
+    if (!width || !height) throw new Error('读不到图片尺寸');
+    if (width * height > IMG_MAX_PIXELS) {
+      throw new Error('图片太大（' + width + ' × ' + height + '），超出浏览器画布上限');
+    }
+    var canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('浏览器不支持 Canvas，无法转换');
+    if (background) {
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas;
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (blob) resolve(blob);
+        else reject(new Error('浏览器无法编码为 ' + mime));
+      }, mime, quality);
+    });
+  }
+
+  async function convertImageItem(item, target, scale) {
+    if (item.error) throw new Error(item.error);
+
+    if (item.kind === target) {
+      return {
+        blob: item.file,
+        width: item.width,
+        height: item.height,
+        passthrough: true,
+        note: '已是 ' + IMG_FORMATS[target].label + '，直接用原文件，不重新编码'
+      };
+    }
+
+    if (target === 'svg') {
+      // PNG / JPG → SVG：原图字节原样嵌入，像素和尺寸都不变
+      var decoded = await decodeImageBlob(item.file);
+      var w = decoded.width;
+      var h = decoded.height;
+      URL.revokeObjectURL(decoded.url);
+      if (!w || !h) throw new Error('读不到图片尺寸');
+      return {
+        blob: svgEmbeddedBlob(new Uint8Array(await item.file.arrayBuffer()), item.kind === 'png' ? 'image/png' : 'image/jpeg', w, h),
+        width: w,
+        height: h,
+        note: '无损：原图字节嵌入 SVG，像素与尺寸不变'
+      };
+    }
+
+    if (item.kind === 'svg') {
+      // SVG → PNG / JPG：按矢量重新渲染
+      var text = await item.file.text();
+      var size = parseSvgSize(text);
+      var cw = Math.max(1, Math.round(size.width * scale));
+      var ch = Math.max(1, Math.round(size.height * scale));
+      if (cw * ch > IMG_MAX_PIXELS) throw new Error('渲染尺寸过大（' + cw + ' × ' + ch + '），请降低倍率');
+      var svgImg = await decodeImageBlob(sizedSvgBlob(text, cw, ch));
+      try {
+        var svgCanvas = rasterCanvas(svgImg.img, cw, ch, target === 'jpg' ? '#ffffff' : null);
+        var svgOut = await canvasToBlob(svgCanvas, IMG_FORMATS[target].mime, target === 'jpg' ? 1 : undefined);
+        var refs = svgExternalRefs(text);
+        var notes = [scale + '× 矢量渲染'];
+        if (target === 'jpg') notes.push('最高质量 · 透明处填白');
+        if (refs.length) notes.push('引用了 ' + refs.length + ' 个外部资源，本地渲染不会加载');
+        return { blob: svgOut, width: cw, height: ch, note: notes.join(' · '), warn: refs.length > 0 };
+      } finally {
+        URL.revokeObjectURL(svgImg.url);
+      }
+    }
+
+    // PNG ↔ JPG：保持原始尺寸原样重编码
+    var src = await decodeImageBlob(item.file);
+    try {
+      var sw = src.width;
+      var sh = src.height;
+      var canvas = rasterCanvas(src.img, sw, sh, target === 'jpg' ? '#ffffff' : null);
+      var out = await canvasToBlob(canvas, IMG_FORMATS[target].mime, target === 'jpg' ? 1 : undefined);
+      var note = target === 'jpg'
+        ? '最高质量（100）· 保持 ' + sw + ' × ' + sh + ' · 透明处填白'
+        : '无损 PNG · 保持 ' + sw + ' × ' + sh;
+      return { blob: out, width: sw, height: sh, note: note };
+    } finally {
+      URL.revokeObjectURL(src.url);
+    }
+  }
+
+  async function inspectImageFile(file) {
+    var info = {
+      id: 'img' + (++imgState.seq),
+      file: file,
+      name: file.name || ('image-' + imgState.seq),
+      kind: imgKindOf(file),
+      size: file.size || 0,
+      width: 0,
+      height: 0,
+      external: false,
+      error: ''
+    };
+    if (info.kind === 'other') { info.error = '只支持 PNG / JPG / SVG'; return info; }
+    if (!info.size) { info.error = '文件是空的'; return info; }
+    if (info.size > IMG_MAX_BYTES) { info.error = '文件超过 ' + formatBytes(IMG_MAX_BYTES) + '，太大了'; return info; }
+    try {
+      if (info.kind === 'svg') {
+        var text = await file.text();
+        var size = parseSvgSize(text);
+        info.width = Math.round(size.width);
+        info.height = Math.round(size.height);
+        info.external = svgExternalRefs(text).length > 0;
+        if (!info.width || !info.height) throw new Error('读不到 SVG 尺寸');
+      } else {
+        var decoded = await decodeImageBlob(file);
+        info.width = decoded.width;
+        info.height = decoded.height;
+        URL.revokeObjectURL(decoded.url);
+        if (!info.width || !info.height) throw new Error('读不到图片尺寸');
+      }
+    } catch (err) {
+      info.error = (err && err.message) ? err.message : '无法识别这个文件';
+    }
+    return info;
+  }
+
+  function revokeImgPreviews() {
+    imgState.results.forEach(function (r) {
+      if (r && r.preview) URL.revokeObjectURL(r.preview);
+    });
+  }
+
+  function clearImgResults() {
+    revokeImgPreviews();
+    imgState.results = [];
+    var slot = $('#imgResult');
+    if (slot) slot.innerHTML = '';
+  }
+
+  function invalidateImgResults() {
+    if (!imgState.results.length) return;
+    revokeImgPreviews();
+    imgState.results = [];
+    var slot = $('#imgResult');
+    if (slot) slot.innerHTML = '<div class="notice info">' + icon('refresh') + '<span>选项或图片列表变了，点「开始转换」重新生成。</span></div>';
+  }
+
+  function updateImgSegs() {
+    $$('#imgFormat [data-img-format]').forEach(function (button) {
+      var active = button.getAttribute('data-img-format') === imgState.format;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    $$('#imgScale [data-img-scale]').forEach(function (button) {
+      var active = parseInt(button.getAttribute('data-img-scale'), 10) === imgState.scale;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+  }
+
+  function syncImgOptions() {
+    var hasSvg = imgState.items.some(function (item) { return item.kind === 'svg'; });
+    var scaleWrap = $('#imgScaleWrap');
+    if (scaleWrap) scaleWrap.hidden = !(hasSvg && imgState.format !== 'svg');
+    var note = $('#imgFormatNote');
+    if (note) note.textContent = IMG_NOTES[imgState.format] || '';
+    var runText = $('#imgRunText');
+    if (runText) {
+      runText.textContent = imgState.items.length ? ('开始转换（' + imgState.items.length + '）') : '开始转换';
+    }
+  }
+
+  function renderImgFiles() {
+    var list = $('#imgFiles');
+    if (!list) return;
+    if (!imgState.items.length) {
+      list.hidden = true;
+      list.innerHTML = '';
+      return;
+    }
+    list.hidden = false;
+    list.innerHTML = imgState.items.map(function (item) {
+      var tag = item.kind === 'other' ? '?' : IMG_FORMATS[item.kind].label;
+      var meta = item.error
+        ? '<span class="img-meta is-bad">' + esc(item.error) + '</span>'
+        : '<span class="img-meta">' + item.width + ' × ' + item.height + ' · ' + formatBytes(item.size) + (item.external ? ' · 有外链资源' : '') + '</span>';
+      return '<li class="img-file" data-id="' + esc(item.id) + '">' +
+        '<span class="img-tag" data-fmt="' + item.kind + '">' + tag + '</span>' +
+        '<span class="img-name" title="' + esc(item.name) + '">' + esc(item.name) + '</span>' +
+        meta +
+        '<button class="icon-btn sm" type="button" data-img-remove="' + esc(item.id) + '" aria-label="移除 ' + esc(item.name) + '" title="移除">' + icon('x') + '</button>' +
+        '</li>';
+    }).join('');
+  }
+
+  async function addImgFiles(fileList) {
+    if (imgState.busy) {
+      toast('正在转换，请稍等');
+      return;
+    }
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    var room = IMG_MAX_FILES - imgState.items.length;
+    if (room <= 0) {
+      toast('一次最多转换 ' + IMG_MAX_FILES + ' 张图片');
+      return;
+    }
+    if (files.length > room) {
+      toast('一次最多 ' + IMG_MAX_FILES + ' 张，多出来的先忽略了');
+      files = files.slice(0, room);
+    }
+    files = files.filter(function (file) {
+      return !imgState.items.some(function (item) {
+        return item.name === file.name && item.size === file.size && item.file.lastModified === file.lastModified;
+      });
+    });
+    if (!files.length) {
+      toast('这些图片已经在列表里了');
+      return;
+    }
+    invalidateImgResults();
+    var inspected = await Promise.all(files.map(inspectImageFile));
+    var added = 0;
+    inspected.forEach(function (item) {
+      if (imgState.items.length >= IMG_MAX_FILES) return;
+      var dup = imgState.items.some(function (it) { return it.name === item.name && it.size === item.size; });
+      if (dup) return;
+      imgState.items.push(item);
+      added += 1;
+    });
+    renderImgFiles();
+    syncImgOptions();
+    if (!added) return;
+    var bad = inspected.filter(function (item) { return item.error; }).length;
+    toast(bad ? ('已加入 ' + added + ' 张，其中 ' + bad + ' 张无法识别') : ('已加入 ' + added + ' 张图片'), bad ? '' : 'success');
+  }
+
+  async function runImgConvert() {
+    if (imgState.busy) return;
+    if (!imgState.items.length) {
+      toast('先拖入或选择图片');
+      var drop = $('#imgDrop');
+      if (drop) drop.focus();
+      return;
+    }
+    var target = imgState.format;
+    var scale = imgState.scale;
+    var runId = ++imgState.runId;
+    imgState.busy = true;
+    var runBtn = $('#imgRun');
+    if (runBtn) runBtn.disabled = true;
+    var slot = $('#imgResult');
+    if (slot) slot.innerHTML = '<div class="notice info">' + icon('refresh') + '<span>正在本地转换 ' + imgState.items.length + ' 张图片…</span></div>';
+    revokeImgPreviews();
+    imgState.results = [];
+    var items = imgState.items.slice();
+    var usedNames = {};
+
+    for (var i = 0; i < items.length; i++) {
+      if (runId !== imgState.runId) return;
+      var item = items[i];
+      var result = {
+        id: item.id,
+        name: item.name,
+        from: item.kind,
+        to: target,
+        size: item.size,
+        ok: false,
+        preview: '',
+        error: ''
+      };
+      try {
+        var base = item.name.replace(/\.(png|jpe?g|svg)$/i, '') || 'image';
+        var candidate = base + '.' + target;
+        var n = 2;
+        while (usedNames[candidate.toLowerCase()]) {
+          candidate = base + '-' + n + '.' + target;
+          n += 1;
+        }
+        usedNames[candidate.toLowerCase()] = true;
+        result.outName = candidate;
+        var converted = await convertImageItem(item, target, scale);
+        if (runId !== imgState.runId) return;
+        result.blob = converted.blob;
+        result.bytes = converted.blob.size;
+        result.width = converted.width;
+        result.height = converted.height;
+        result.note = converted.note || '';
+        result.passthrough = !!converted.passthrough;
+        result.warn = !!converted.warn;
+        result.ok = true;
+        result.preview = URL.createObjectURL(converted.blob);
+      } catch (err) {
+        result.error = (err && err.message) ? err.message : '转换失败';
+      }
+      imgState.results.push(result);
+    }
+
+    if (runId !== imgState.runId) return;
+    imgState.busy = false;
+    if (runBtn) runBtn.disabled = false;
+    renderImgResults();
+    var okCount = imgState.results.filter(function (r) { return r.ok; }).length;
+    var failCount = imgState.results.length - okCount;
+    toast(failCount ? ('完成 ' + okCount + ' 张，失败 ' + failCount + ' 张') : ('已转换 ' + okCount + ' 张图片'), failCount ? '' : 'success');
+  }
+
+  function renderImgResults() {
+    var slot = $('#imgResult');
+    if (!slot) return;
+    var results = imgState.results;
+    if (!results.length) {
+      slot.innerHTML = '';
+      return;
+    }
+    var ok = results.filter(function (r) { return r.ok; });
+    var fail = results.filter(function (r) { return !r.ok; });
+    var bytesFrom = 0;
+    var bytesTo = 0;
+    ok.forEach(function (r) {
+      bytesFrom += r.size || 0;
+      bytesTo += r.bytes || 0;
+    });
+    var summary = '<div class="img-summary">' +
+      '<span class="stat-pill' + (ok.length ? ' accent' : '') + '"><strong>' + ok.length + '</strong>成功</span>' +
+      (fail.length ? '<span class="stat-pill is-bad"><strong>' + fail.length + '</strong>失败</span>' : '') +
+      (ok.length ? '<span class="stat-pill">原图 <strong>' + formatBytes(bytesFrom) + '</strong> → 输出 <strong>' + formatBytes(bytesTo) + '</strong></span>' : '') +
+      (ok.length ? '<button class="btn btn-primary btn-sm" type="button" data-img-zip="1">' + icon('download') + '全部下载（ZIP）</button>' : '') +
+      '</div>';
+
+    var rows = results.map(function (r) {
+      if (!r.ok) {
+        return '<li class="img-row is-fail">' +
+          '<span class="img-fail-icon">' + icon('alert') + '</span>' +
+          '<div class="img-main">' +
+          '<div class="img-out"><code>' + esc(r.name) + '</code><span class="img-arrow">失败</span></div>' +
+          '<div class="img-meta is-bad">' + esc(r.error) + '</div>' +
+          '</div></li>';
+      }
+      var from = r.from === 'other' ? '?' : IMG_FORMATS[r.from].label;
+      var to = IMG_FORMATS[r.to].label;
+      var meta = r.width + ' × ' + r.height + ' · ' + formatBytes(r.size) + ' → ' + formatBytes(r.bytes) + (r.note ? ' · ' + r.note : '');
+      return '<li class="img-row is-ok">' +
+        '<span class="img-thumb-wrap"><img class="img-thumb" alt="" src="' + r.preview + '"></span>' +
+        '<div class="img-main">' +
+        '<div class="img-out"><code>' + esc(r.outName) + '</code>' +
+        '<span class="img-arrow">' + from + ' → ' + to + '</span>' +
+        (r.passthrough ? '<span class="img-arrow">原文件</span>' : '') +
+        '</div>' +
+        '<div class="img-meta' + (r.warn ? ' is-warn' : '') + '">' + esc(meta) + '</div>' +
+        '</div>' +
+        '<button class="btn btn-ghost btn-sm" type="button" data-img-dl="' + esc(r.id) + '">' + icon('download') + '下载</button>' +
+        '</li>';
+    }).join('');
+
+    slot.innerHTML = summary + '<ul class="img-list">' + rows + '</ul>';
+  }
+
+  function crc32(bytes) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZip(entries) {
+    var encoder = new TextEncoder();
+    var parts = [];
+    var central = [];
+    var offset = 0;
+    entries.forEach(function (entry) {
+      var name = encoder.encode(entry.name);
+      var data = entry.data;
+      var crc = crc32(data);
+      var local = new Uint8Array(30 + name.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, name.length, true);
+      lv.setUint16(28, 0x21, true);
+      local.set(name, 30);
+      parts.push(local, data);
+
+      var dir = new Uint8Array(46 + name.length);
+      var cv = new DataView(dir.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, name.length, true);
+      cv.setUint32(42, offset, true);
+      dir.set(name, 46);
+      central.push(dir);
+      offset += local.length + data.length;
+    });
+    var centralSize = central.reduce(function (sum, item) { return sum + item.length; }, 0);
+    var end = new Uint8Array(22);
+    var ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end]), { type: 'application/zip' });
+  }
+
+  function downloadBlob(filename, blob) {
+    var link = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    window.setTimeout(function () {
+      URL.revokeObjectURL(url);
+      if (link.parentNode) link.parentNode.removeChild(link);
+    }, 1000);
+  }
+
+  async function downloadImgZip() {
+    var ok = imgState.results.filter(function (r) { return r.ok; });
+    if (!ok.length) return;
+    var entries = [];
+    for (var i = 0; i < ok.length; i++) {
+      entries.push({ name: ok[i].outName, data: new Uint8Array(await ok[i].blob.arrayBuffer()) });
+    }
+    downloadBlob('linkpure-images.zip', buildZip(entries));
+    toast('已打包 ' + ok.length + ' 个文件（ZIP）', 'success');
+  }
+
+  function onImgResultClick(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var dl = target.closest('[data-img-dl]');
+    if (dl) {
+      var id = dl.getAttribute('data-img-dl');
+      var res = imgState.results.filter(function (r) { return r.id === id && r.ok; })[0];
+      if (res) downloadBlob(res.outName, res.blob);
+      return;
+    }
+    if (target.closest('[data-img-zip]')) downloadImgZip();
+  }
+
+  function bindImageConvert() {
+    var drop = $('#imgDrop');
+    var fileInput = $('#imgFileInput');
+    var formatWrap = $('#imgFormat');
+    var scaleWrap = $('#imgScale');
+    var filesList = $('#imgFiles');
+    var resultSlot = $('#imgResult');
+    var runBtn = $('#imgRun');
+    var clearBtn = $('#imgClear');
+    if (!drop || !fileInput || !formatWrap || !filesList || !resultSlot || !runBtn) return;
+
+    drop.addEventListener('click', function (event) {
+      if (event.target === fileInput) return;
+      fileInput.click();
+    });
+    drop.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    fileInput.addEventListener('change', function () {
+      var files = fileInput.files;
+      fileInput.value = '';
+      addImgFiles(files);
+    });
+
+    ['dragenter', 'dragover'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.add('is-drag');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      drop.addEventListener(type, function (event) {
+        event.preventDefault();
+        drop.classList.remove('is-drag');
+      });
+    });
+    drop.addEventListener('drop', function (event) {
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length) addImgFiles(files);
+    });
+
+    formatWrap.addEventListener('click', function (event) {
+      var button = event.target && event.target.closest ? event.target.closest('[data-img-format]') : null;
+      if (!button || imgState.busy) return;
+      var format = button.getAttribute('data-img-format');
+      if (!IMG_FORMATS[format] || format === imgState.format) return;
+      imgState.format = format;
+      updateImgSegs();
+      invalidateImgResults();
+      syncImgOptions();
+    });
+
+    if (scaleWrap) {
+      scaleWrap.addEventListener('click', function (event) {
+        var button = event.target && event.target.closest ? event.target.closest('[data-img-scale]') : null;
+        if (!button || imgState.busy) return;
+        var scale = parseInt(button.getAttribute('data-img-scale'), 10) || 2;
+        if (scale === imgState.scale) return;
+        imgState.scale = scale;
+        updateImgSegs();
+        invalidateImgResults();
+      });
+    }
+
+    filesList.addEventListener('click', function (event) {
+      var button = event.target && event.target.closest ? event.target.closest('[data-img-remove]') : null;
+      if (!button || imgState.busy) return;
+      var id = button.getAttribute('data-img-remove');
+      imgState.items = imgState.items.filter(function (item) { return item.id !== id; });
+      invalidateImgResults();
+      renderImgFiles();
+      syncImgOptions();
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        imgState.runId += 1;
+        imgState.busy = false;
+        runBtn.disabled = false;
+        imgState.items = [];
+        clearImgResults();
+        renderImgFiles();
+        syncImgOptions();
+      });
+    }
+
+    runBtn.addEventListener('click', function () { runImgConvert(); });
+    resultSlot.addEventListener('click', onImgResultClick);
+
+    updateImgSegs();
+    syncImgOptions();
   }
 
   /* ------------------------------------------------------------------ *
